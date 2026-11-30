@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F1D15">
+<meta name="description" content="Ton directeur de cabinet et ses 18 experts : une application qui garde tes projets, ton journal et vos échanges.">
+<title>QG d'Alter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23142218' stroke='%23FF9F43' stroke-width='2.5'/%3E%3Crect x='20' y='21' width='7' height='15' rx='3.5' fill='%23FFEBD6'/%3E%3Crect x='37' y='21' width='7' height='15' rx='3.5' fill='%23FFEBD6'/%3E%3Crect x='26' y='43' width='12' height='3.2' rx='1.6' fill='%23FFD3A8'/%3E%3C/svg%3E">
+<script>
+/* Hors de Claude : l'application s'installe (manifeste, icônes). Dans Claude, rien à ajouter. */
+(function () {
+  try {
+    if (window.claude && typeof window.claude.use === "function") return;
+    var h = document.head;
+    var add = function (tag, attrs) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); h.appendChild(e); };
+    add("link", { rel: "manifest", href: "manifest.webmanifest" });
+    add("link", { rel: "apple-touch-icon", href: "icons/apple-touch-icon.png" });
+    add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
+    add("meta", { name: "mobile-web-app-capable", content: "yes" });
+    add("meta", { name: "apple-mobile-web-app-title", content: "Alter" });
+    add("meta", { name: "apple-mobile-web-app-status-bar-style", content: "black" });
+  } catch (e) { /* rien */ }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600&display=swap">
+<style>
+:root{
+  /* Plan : un QG clair et sobre ; Alter vit dans une scène noire aux reflets verts, son regard est orange.
+     Grand écran : Alter à gauche, le QG (projets, cabinet, journal) à droite. Téléphone : onglets. */
+  --bg:#F4F5F1;
+  --surface:#FFFFFF;
+  --ink:#141A16;
+  --muted:#58635C;
+  --line:#DCE1DA;
+  --brand:#1E6B45;
+  --on-brand:#FFFFFF;
+  --accent:#C9650F;
+  --soft:#E8F0E9;
+  --focus:#D9731A;
+  --danger:#B42318;
+  --font-display:"Sora","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --st-cours:#1C7340;--st-cours-bg:#E1F2E6;
+  --st-decider:#9A5600;--st-decider-bg:#FFEFD6;
+  --st-attente:#665C49;--st-attente-bg:#EFEBE2;
+  --st-bloque:#B42318;--st-bloque-bg:#FCE6E3;
+  --st-veille:#636A64;--st-veille-bg:#ECEFEC;
+  --st-livre:#22302A;--st-livre-bg:#E3E9E5;
+  --st-conf:#8A5A00;
+  --av:clamp(92px,15vh,136px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A0E0B;--surface:#121914;--ink:#E8EEE9;--muted:#9CA99F;--line:#223028;
+    --brand:#FF9F43;--on-brand:#1C1003;--accent:#5BD38D;--soft:#1A251E;--focus:#FF9F43;--danger:#FF9C90;
+    --st-cours:#7DD9A0;--st-cours-bg:rgba(125,217,160,.13);
+    --st-decider:#FFC074;--st-decider-bg:rgba(255,192,116,.13);
+    --st-attente:#D4C8AF;--st-attente-bg:rgba(212,200,175,.12);
+    --st-bloque:#FF9C90;--st-bloque-bg:rgba(255,156,144,.13);
+    --st-veille:#AEB6AF;--st-veille-bg:rgba(174,182,175,.12);
+    --st-livre:#CFDAD2;--st-livre-bg:rgba(207,218,210,.12);
+    --st-conf:#F0C86A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A0E0B;--surface:#121914;--ink:#E8EEE9;--muted:#9CA99F;--line:#223028;
+  --brand:#FF9F43;--on-brand:#1C1003;--accent:#5BD38D;--soft:#1A251E;--focus:#FF9F43;--danger:#FF9C90;
+  --st-cours:#7DD9A0;--st-cours-bg:rgba(125,217,160,.13);
+  --st-decider:#FFC074;--st-decider-bg:rgba(255,192,116,.13);
+  --st-attente:#D4C8AF;--st-attente-bg:rgba(212,200,175,.12);
+  --st-bloque:#FF9C90;--st-bloque-bg:rgba(255,156,144,.13);
+  --st-veille:#AEB6AF;--st-veille-bg:rgba(174,182,175,.12);
+  --st-livre:#CFDAD2;--st-livre-bg:rgba(207,218,210,.12);
+  --st-conf:#F0C86A;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px}
+[hidden]{display:none!important}
+
+/* ---------- Structure ---------- */
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+.top{display:flex;align-items:center;gap:12px;padding:9px clamp(14px,2.4vw,28px);background:var(--surface);border-bottom:1px solid var(--line);min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mini{position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 34%,#2C4232,#060A07 80%);box-shadow:0 0 0 1.5px rgba(255,159,67,.7)}
+.mini::before,.mini::after{content:"";position:absolute;top:9px;width:4px;height:9px;border-radius:3px;background:#FFEBD6;box-shadow:0 0 6px rgba(255,159,67,.9)}
+.mini::before{left:9px}.mini::after{right:9px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-txt strong{font-family:var(--font-display);font-size:16px;font-weight:600}
+.brand-txt span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.tab{border:0;background:transparent;padding:7px 14px;border-radius:999px;color:var(--muted);font-weight:500;white-space:nowrap}
+.tab:hover{background:var(--soft);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--brand);color:var(--on-brand)}
+.tab[data-view="alter"]{display:none}
+.gear{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13.5px;font-weight:500;flex:none}
+.gear:hover{border-color:var(--brand)}
+.gear svg{width:17px;height:17px}
+.layout{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);min-height:0}
+.pane-alter{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;min-height:0;background:var(--surface);border-right:1px solid var(--line)}
+.pane-board{min-height:0;overflow-y:auto;padding:22px clamp(16px,3vw,36px) 56px}
+@media (max-width:979px){
+  :root{--av:clamp(62px,8.5vh,96px)}
+  .stage .role{display:none}
+  .stage .controls{margin-top:4px}
+  .tab[data-view="alter"]{display:inline-block}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .pane-alter{border-right:0}
+  .app[data-mview="alter"] .pane-board{display:none}
+  .app[data-mview="board"] .pane-alter{display:none}
+  .stage{padding:10px 14px 8px}
+  .stage h1{font-size:18px}
+}
+@media (max-width:560px){ .brand-txt{display:none} .tab{padding:7px 10px} .gear span{display:none} .gear{width:34px;padding:0;justify-content:center} }
+
+/* ---------- Scène d'Alter (toujours noire) ---------- */
+.stage{display:grid;justify-items:center;gap:3px;padding:16px 16px 12px;background:radial-gradient(120% 95% at 50% 16%,#213A2B 0%,#0F1D15 50%,#050806 100%);color:#EEF4EF;text-align:center}
+.stage h1{font-size:20px;font-weight:600;color:#fff;margin-top:4px}
+.stage .role{margin:0;font-size:12.5px;color:#AFC2B4}
+.state{display:inline-flex;align-items:center;gap:8px;margin:4px 0 0;min-height:20px;font-size:13px;color:#DCE7DE}
+.state::before{content:"";width:7px;height:7px;border-radius:50%;background:#6F8273}
+.stage[data-state="listening"] .state::before{background:#5BD38D;box-shadow:0 0 8px #5BD38D}
+.stage[data-state="thinking"] .state::before,.stage[data-state="writing"] .state::before,.stage[data-state="speaking"] .state::before{background:#FF9F43;box-shadow:0 0 8px #FF9F43}
+.present{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px}
+.present:empty{display:none}
+.pchip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 3px;border-radius:999px;background:rgba(255,255,255,.09);font-size:12px;color:#E2ECE4}
+.pchip .xav{width:20px;height:20px;font-size:9px;border:0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.ibtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(175,194,180,.35);background:rgba(255,255,255,.06);color:#EEF4EF;font-size:13px}
+.ibtn:hover{background:rgba(255,255,255,.13)}
+.ibtn svg{width:16px;height:16px;flex:none}
+.ibtn[aria-pressed="false"]{color:#AFC2B4}
+.stage :focus-visible{outline-color:#FF9F43}
+.seg{position:relative;display:inline-flex;padding:2px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(175,194,180,.25)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{padding:5px 11px;border-radius:999px;font-size:12.5px;color:#C6D4CA;cursor:pointer}
+.seg input:checked+label{background:#FF9F43;color:#1C1003;font-weight:600}
+.seg input:focus-visible+label{outline:2px solid #FF9F43;outline-offset:1px}
+
+/* ---------- Avatar ---------- */
+.avatar{display:block;width:var(--av);height:var(--av);overflow:visible}
+.avatar .face{fill:url(#avFace)}
+.avatar .rim{fill:none;stroke:#FF9F43;stroke-opacity:.6;stroke-width:1.5}
+.avatar .sheen{fill:#fff;opacity:.06}
+.avatar .eyes{transform:translate(var(--gx,0px),var(--gy,0px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.avatar .eyes-in{transform-box:fill-box;transform-origin:center;transition:transform .3s ease}
+.avatar .eye{fill:#FFEBD6;filter:url(#avGlow);transform-box:fill-box;transform-origin:center;transition:transform .09s ease}
+.avatar.blink .eye{transform:scaleY(.1)}
+.avatar .mouth{fill:#FFD3A8;opacity:.95;transform-box:fill-box;transform-origin:center;transition:transform .25s ease}
+.avatar .mouth.talk{transition:none}
+.avatar .ring{fill:none;stroke:#FF9F43;stroke-width:1.3;opacity:0;transform-box:fill-box;transform-origin:center}
+.avatar .orbit{fill:none;stroke:#FF9F43;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:70 502;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .3s}
+.avatar[data-state="idle"] .r1{animation:breathe 5.5s ease-in-out infinite}
+.avatar[data-state="listening"] .ring{stroke:#5BD38D;animation:ripple 2.1s ease-out infinite}
+.avatar[data-state="speaking"] .ring{animation:ripple 2.6s ease-out infinite}
+.avatar[data-state="listening"] .r2,.avatar[data-state="speaking"] .r2{animation-delay:.7s}
+.avatar[data-state="listening"] .r3,.avatar[data-state="speaking"] .r3{animation-delay:1.4s}
+.avatar[data-state="listening"] .eyes-in{transform:scale(1.1)}
+.avatar[data-state="listening"] .mouth{transform:scale(.7,1)}
+.avatar[data-state="thinking"]{--gx:5px;--gy:-6px}
+.avatar[data-state="thinking"] .orbit{opacity:.95;animation:spin 1.5s linear infinite}
+.avatar[data-state="thinking"] .mouth{transform:scale(.45,1)}
+.avatar[data-state="writing"]{--gx:-5px;--gy:5px}
+.avatar[data-state="writing"] .orbit{opacity:.45;animation:spin 3s linear infinite}
+@keyframes breathe{0%,100%{opacity:.16;transform:scale(1)}50%{opacity:.42;transform:scale(1.04)}}
+@keyframes ripple{0%{opacity:.55;transform:scale(.93)}100%{opacity:0;transform:scale(1.24)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Conversation ---------- */
+.chat{overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:94%;font-size:14.5px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--soft);padding:9px 13px;border-radius:14px 14px 4px 14px}
+.msg.al{align-self:flex-start;padding:1px 0 1px 12px;border-left:2px solid var(--brand)}
+.msg.old{opacity:.7}
+.msg p{margin:0 0 .55em}
+.msg p:last-child{margin-bottom:0}
+.msg ul,.msg ol{margin:.15em 0 .6em;padding-left:1.25em}
+.msg li{margin:.1em 0}
+.msg code{font-family:var(--font-mono);font-size:.9em;background:var(--soft);padding:0 4px;border-radius:4px}
+.msg time{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.msg.me time{display:block;text-align:right;margin-top:2px}
+.mnote{font-size:12.5px;color:var(--muted)}
+.xtag{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-display);font-weight:600;font-size:13.5px;margin-right:2px}
+.xtag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.xtag .xdom{font-family:var(--font-body);font-weight:500;color:var(--muted);font-size:12.5px}
+.mtools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:5px}
+.link{border:0;background:none;padding:0;color:var(--brand);font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.link:hover{text-decoration-thickness:2px}
+.link:disabled{opacity:.5;cursor:default}
+.link.warn{color:var(--danger)}
+.thinking{display:inline-flex;gap:5px;align-items:center;color:var(--muted);font-size:13.5px}
+.thinking b{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dot 1.2s infinite}
+.thinking b:nth-child(2){animation-delay:.2s}.thinking b:nth-child(3){animation-delay:.4s}
+.thinking span{margin-left:4px}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.consigne{margin:.35em 0 .7em;padding:10px 12px;border:1px dashed var(--accent);border-radius:10px;background:var(--bg)}
+.consigne .c-label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.consigne p{margin-bottom:6px}
+.acts{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13.5px}
+.acts ul{margin:6px 0 8px;padding-left:1.1em}
+.acts.done,.acts.ignored{background:transparent;border:1px solid var(--line)}
+.a-btns{display:flex;gap:8px;flex-wrap:wrap}
+.sep{align-self:center;font-size:12px;color:var(--muted);padding:2px 10px;border-radius:999px;background:var(--bg);border:0}
+button.sep{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.err{margin:0;color:var(--danger);font-size:13.5px}
+.suggest{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 4px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip:hover{border-color:var(--brand)}
+.composer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 16px 6px}
+.mic,.send{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.mic{border:0;background:var(--brand);color:var(--on-brand)}
+.mic svg,.send svg{width:20px;height:20px}
+.mic.on{background:#5BD38D;color:#062413;box-shadow:0 0 0 4px rgba(91,211,141,.3)}
+.send{border:1px solid var(--line);background:var(--surface);color:var(--brand)}
+.send[data-busy="true"]{color:var(--danger);border-color:var(--danger)}
+.composer textarea{display:block;width:100%;resize:none;min-height:44px;max-height:160px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);line-height:1.4}
+.composer textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(217,115,26,.18)}
+.composer textarea:disabled{opacity:.6}
+.composer .mic[hidden]+label+textarea{grid-column:1/3}
+.hint{margin:0;padding:0 16px 10px;font-size:12.5px;color:var(--muted);min-height:1.2em}
+.hint .link{font-size:12.5px}
+
+/* ---------- Tableau du QG ---------- */
+.bhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:12px}
+.bhead .grow{flex:1 1 320px;min-width:0}
+.bhead h2{font-size:24px;font-weight:600}
+.lede{margin:3px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;max-width:70ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px;text-align:center}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.sm{min-height:30px;padding:0 11px;font-size:13px;border-radius:8px}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.55;cursor:default}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.fchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fchip:hover{border-color:var(--brand);color:var(--ink)}
+.fchip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.upc{margin:0 0 22px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.upc h3{font-size:14px;font-weight:600;margin-bottom:8px}
+.upc ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.upc li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:baseline;font-size:14px}
+.dbadge{font-family:var(--font-mono);font-size:12.5px;padding:1px 7px;border-radius:6px;background:var(--st-decider-bg);color:var(--st-decider);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbadge.late{background:var(--st-bloque-bg);color:var(--st-bloque)}
+.dbadge.far{background:var(--soft);color:var(--muted)}
+.domain{margin-bottom:26px}
+.domain h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;margin-bottom:10px}
+.dom-letter{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:7px;background:var(--ink);color:var(--surface);font-family:var(--font-mono);font-size:13px}
+.dom-count{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:13px 14px 11px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--stc);border-radius:12px}
+.card h4{font-size:15px;font-weight:600;line-height:1.3}
+.card-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.code{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--stb);color:var(--stc)}
+.conf{font-size:11.5px;color:var(--st-conf);border:1px solid currentColor;border-radius:999px;padding:0 7px}
+.resume{margin:0;font-size:13.5px;color:var(--muted)}
+.next{margin:0;font-size:13.5px}
+.next span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.card-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:auto;padding-top:3px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.due{font-weight:600;color:var(--ink)}
+.due.soon{color:var(--st-decider)}
+.due.late{color:var(--st-bloque)}
+.info.stale{color:var(--st-decider)}
+.dots{display:inline-flex;margin-left:auto}
+.xav{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-family:var(--font-display);font-size:10.5px;font-weight:600;border:2px solid var(--surface)}
+.dots .xav+.xav{margin-left:-6px}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding-top:8px}
+.st-cours{--stc:var(--st-cours);--stb:var(--st-cours-bg)}
+.st-decider{--stc:var(--st-decider);--stb:var(--st-decider-bg)}
+.st-attente{--stc:var(--st-attente);--stb:var(--st-attente-bg)}
+.st-bloque{--stc:var(--st-bloque);--stb:var(--st-bloque-bg)}
+.st-veille{--stc:var(--st-veille);--stb:var(--st-veille-bg)}
+.st-livre{--stc:var(--st-livre);--stb:var(--st-livre-bg)}
+.st-aconf{--stc:var(--line);--stb:transparent}
+.st-aconf .pill{color:var(--muted);border:1px dashed var(--muted);padding:0 7px}
+.empty{color:var(--muted);font-size:14px;padding:18px 0}
+.empty-card{padding:22px;border:1px dashed var(--line);border-radius:14px;background:var(--surface);max-width:640px}
+.empty-card h3{font-size:17px;font-weight:600;margin-bottom:6px}
+.empty-card p{margin:0 0 12px;color:var(--muted)}
+.empty-card .a-btns{gap:10px}
+
+/* ---------- Cabinet ---------- */
+.alterx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;margin-bottom:22px;border-radius:14px;background:radial-gradient(130% 160% at 0% 0%,#213A2B,#060A07);color:#EEF4EF}
+.alterx svg{width:58px;height:58px}
+.alterx h3{font-size:17px;font-weight:600;color:#fff}
+.alterx p{margin:2px 0 0;font-size:13.5px;color:#C9D6CC}
+.alterx .x-q{color:#FFC98F}
+.pole{margin-bottom:24px}
+.pole h3{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;margin-bottom:10px}
+.pole-dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.xcard{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.x-head{display:flex;gap:10px;align-items:center}
+.x-head .xav{width:40px;height:40px;font-size:14px;border:0}
+.x-head h4{font-size:15px;font-weight:600}
+.x-role{margin:0;font-size:12.5px;color:var(--muted)}
+.x-scope{margin:0;font-size:13.5px}
+.x-q{margin:0;font-size:13.5px;font-style:italic;color:var(--muted)}
+.xcard .link{margin-top:auto;align-self:flex-start;text-align:left}
+
+/* ---------- Journal ---------- */
+.jform{display:grid;grid-template-columns:auto minmax(0,220px) minmax(0,1fr) auto;gap:8px;margin:0 0 16px}
+.jform select,.jform input{height:38px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 10px}
+@media (max-width:700px){ .jform{grid-template-columns:1fr 1fr} .jform input,.jform button{grid-column:1/-1} }
+.jlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.jitem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:3px 12px;padding:11px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.jkind{font-size:12px;font-weight:600;padding-top:2px;color:var(--gk)}
+.jitem p{margin:0;font-size:14px;overflow-wrap:anywhere}
+.jmeta{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.jproj{font-family:var(--font-mono)}
+.g-decision{--gk:var(--brand)}.g-tache{--gk:var(--st-decider)}.g-idee{--gk:var(--st-cours)}.g-note{--gk:var(--muted)}.g-revue{--gk:var(--st-attente)}
+@media (max-width:520px){ .jitem{grid-template-columns:1fr} .jmeta{grid-column:1} }
+
+/* ---------- Fenêtres ---------- */
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--surface);color:var(--ink);box-shadow:0 24px 64px rgba(4,10,6,.4)}
+dialog::backdrop{background:rgba(5,9,6,.55)}
+dialog.wide{width:min(760px,calc(100% - 24px))}
+.dlg{display:grid;gap:12px;padding:20px}
+.dlg h2{font-size:19px;font-weight:600}
+.f-row{display:grid;gap:4px}
+.f-row label,.f-experts legend,.f-lab{font-size:12.5px;font-weight:600;color:var(--muted)}
+.opt{font-weight:400}
+.f-row input,.f-row select,.f-row textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+.f-row textarea{resize:vertical}
+.f-help{margin:0;font-size:12.5px;color:var(--muted)}
+.f-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.f-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){ .f-grid,.f-grid.two{grid-template-columns:1fr} }
+.f-experts{border:0;padding:0;margin:0;min-width:0}
+.xpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.xpick label{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border:1px solid var(--line);border-radius:999px;font-size:13px;cursor:pointer}
+.xpick input{accent-color:var(--brand);margin:0}
+.f-check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.f-check input{margin-top:3px;accent-color:var(--brand)}
+.dlg-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.dlg-actions.spread{justify-content:space-between}
+.w-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:14px;background:radial-gradient(130% 160% at 0% 0%,#213A2B,#060A07);color:#EEF4EF}
+.w-head svg{width:64px;height:64px}
+.w-head h2{color:#fff}
+.w-head p{margin:4px 0 0;font-size:13.5px;color:#C9D6CC}
+.w-note{margin:0;padding:9px 12px;border-radius:10px;background:var(--soft);font-size:13.5px}
+.s-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
+.s-sec{display:grid;gap:10px;padding:14px 0 4px;border-top:1px solid var(--line)}
+.s-sec h3{font-size:15px;font-weight:600}
+.s-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.keywrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.confirm{display:grid;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--danger);background:var(--st-bloque-bg)}
+.confirm p{margin:0;font-size:13.5px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:18px;z-index:50;max-width:calc(100% - 32px);padding:9px 14px;border-radius:10px;background:#141A16;color:#fff;font-size:13.5px;box-shadow:0 8px 24px rgba(4,10,6,.3);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  .avatar .ring,.avatar .orbit,.thinking b{animation:none!important}
+  .avatar[data-state="idle"] .r1{opacity:.25}
+  .avatar[data-state="listening"] .r1{opacity:.8}
+  .avatar[data-state="speaking"] .r1{opacity:.5}
+  .avatar[data-state="thinking"] .orbit{opacity:.9}
+  .thinking b{opacity:.6}
+  *,*::before,*::after{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-mview="alter">
+  <header class="top">
+    <div class="brand"><span class="mini" aria-hidden="true"></span><span class="brand-txt"><strong>QG d'Alter</strong><span id="brandSub">Ton directeur de cabinet et 18 experts</span></span></div>
+    <nav class="tabs" role="tablist" aria-label="Vues du QG">
+      <button type="button" class="tab" role="tab" id="tab-alter" data-view="alter" aria-controls="pane-alter" aria-selected="true">Alter</button>
+      <button type="button" class="tab" role="tab" id="tab-projets" data-view="projets" aria-controls="view-projets" aria-selected="false">Projets</button>
+      <button type="button" class="tab" role="tab" id="tab-cabinet" data-view="cabinet" aria-controls="view-cabinet" aria-selected="false">Cabinet</button>
+      <button type="button" class="tab" role="tab" id="tab-journal" data-view="journal" aria-controls="view-journal" aria-selected="false">Journal</button>
+    </nav>
+    <button type="button" class="gear" id="gearBtn" aria-label="Réglages"></button>
+  </header>
+
+  <main class="layout">
+    <section class="pane-alter" id="pane-alter" aria-label="Conversation avec Alter">
+      <div class="stage" id="stage" data-state="idle">
+        <svg class="avatar" id="avatar" data-state="idle" viewBox="0 0 200 200" role="img" aria-labelledby="avTitle">
+          <title id="avTitle">Alter</title>
+          <defs>
+            <radialGradient id="avFace" cx="50%" cy="34%" r="70%">
+              <stop offset="0" stop-color="#2C4232"/>
+              <stop offset=".55" stop-color="#142218"/>
+              <stop offset="1" stop-color="#060A07"/>
+            </radialGradient>
+            <filter id="avGlow" x="-100%" y="-60%" width="300%" height="220%">
+              <feGaussianBlur stdDeviation="2.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle class="ring r1" cx="100" cy="100" r="84"/>
+          <circle class="ring r2" cx="100" cy="100" r="84"/>
+          <circle class="ring r3" cx="100" cy="100" r="84"/>
+          <circle class="orbit" cx="100" cy="100" r="91"/>
+          <circle class="face" cx="100" cy="100" r="76"/>
+          <circle class="rim" cx="100" cy="100" r="76"/>
+          <ellipse class="sheen" cx="82" cy="60" rx="40" ry="17"/>
+          <g class="eyes"><g class="eyes-in">
+            <rect class="eye" x="69" y="80" width="14" height="28" rx="7"/>
+            <rect class="eye" x="117" y="80" width="14" height="28" rx="7"/>
+          </g></g>
+          <rect class="mouth" id="mouth" x="88" y="131" width="24" height="5" rx="2.5"/>
+        </svg>
+        <h1>Alter</h1>
+        <p class="role">Directeur de cabinet · 18 experts</p>
+        <p class="state" id="stageState" aria-live="polite">Chargement…</p>
+        <div class="present" id="present" aria-label="Experts mobilisés dans la dernière réponse"></div>
+        <div class="controls">
+          <button type="button" class="ibtn" id="voiceBtn" aria-pressed="true" hidden></button>
+          <button type="button" class="ibtn" id="stopBtn" hidden></button>
+          <div class="seg" role="radiogroup" aria-label="Profondeur de réflexion">
+            <input type="radio" name="level" id="lv-quick" value="quick"><label for="lv-quick">Rapide</label>
+            <input type="radio" name="level" id="lv-default" value="default"><label for="lv-default">Normal</label>
+            <input type="radio" name="level" id="lv-complex" value="complex"><label for="lv-complex">Approfondi</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat" id="chat" role="log" aria-label="Fil de la conversation"></div>
+      <div class="suggest" id="suggest" role="group" aria-label="Raccourcis"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <button type="button" class="mic" id="micBtn" aria-label="Parler à Alter" aria-pressed="false" hidden></button>
+        <label class="sr" for="input">Message pour Alter</label>
+        <textarea id="input" rows="1" placeholder="Écris à Alter…"></textarea>
+        <button type="submit" class="send" id="sendBtn" aria-label="Envoyer"></button>
+      </form>
+      <p class="hint" id="hint"></p>
+    </section>
+
+    <section class="pane-board" aria-label="Le QG">
+      <div class="view" id="view-projets" role="tabpanel" aria-labelledby="tab-projets">
+        <div class="bhead">
+          <div class="grow"><h2>Portefeuille</h2><p class="lede" id="pfSummary">Chargement du portefeuille…</p></div>
+          <button type="button" class="btn primary" id="addProject">Ajouter un projet</button>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Filtrer par statut"></div>
+        <section class="upc" id="upcoming" aria-labelledby="upcTitle" hidden>
+          <h3 id="upcTitle">Échéances des 30 prochains jours</h3>
+          <ol id="upcList"></ol>
+        </section>
+        <div id="domains"></div>
+      </div>
+
+      <div class="view" id="view-cabinet" role="tabpanel" aria-labelledby="tab-cabinet" hidden>
+        <div class="bhead"><div class="grow"><h2>Le Cabinet</h2><p class="lede">Alter et 18 experts, en sept pôles. Chacun a sa question, celle qu'il posera toujours.</p></div></div>
+        <div id="cabinetBody"></div>
+      </div>
+
+      <div class="view" id="view-journal" role="tabpanel" aria-labelledby="tab-journal" hidden>
+        <div class="bhead"><div class="grow"><h2>Journal</h2><p class="lede">Décisions, tâches, idées et notes. Alter y inscrit ce que tu valides.</p></div></div>
+        <form class="jform" id="jForm" autocomplete="off">
+          <label class="sr" for="j-genre">Type d'entrée</label>
+          <select id="j-genre">
+            <option value="decision">Décision</option>
+            <option value="tache">Tâche</option>
+            <option value="idee">Idée</option>
+            <option value="note">Note</option>
+          </select>
+          <label class="sr" for="j-projet">Projet</label>
+          <select id="j-projet"><option value="">Sans projet</option></select>
+          <label class="sr" for="j-texte">Texte</label>
+          <input id="j-texte" maxlength="600" placeholder="Une décision, une tâche, une idée…">
+          <button type="submit" class="btn primary" id="j-add">Ajouter</button>
+        </form>
+        <ol class="jlist" id="jlist"></ol>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="welcome" aria-labelledby="wTitle">
+  <form class="dlg" id="wForm" autocomplete="off">
+    <div class="w-head">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="76" fill="#142218" stroke="#FF9F43" stroke-opacity=".7" stroke-width="3"/><rect x="69" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="117" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="88" y="131" width="24" height="5" rx="2.5" fill="#FFD3A8"/></svg>
+      <div><h2 id="wTitle">Bienvenue au QG d'Alter</h2><p>Alter est ton directeur de cabinet. Il dirige 18 experts en stratégie, finance, commerce, droit, tech, design et prise de recul, pour faire avancer tes projets avec toi.</p></div>
+    </div>
+    <p class="w-note">Ce QG est vierge. Tes projets, ton journal et vos échanges n'appartiennent qu'à toi.</p>
+    <div class="f-row"><label for="w-prenom">Ton prénom</label><input id="w-prenom" maxlength="60" autocomplete="given-name" required></div>
+    <div class="f-row"><label for="w-activite">Ton activité, en deux ou trois phrases <span class="opt">(facultatif)</span></label><textarea id="w-activite" rows="3" maxlength="1500" placeholder="Par exemple : je dirige une PME de 25 personnes à Lausanne et je prépare un nouveau service."></textarea></div>
+    <div class="f-row" id="w-keyRow">
+      <label for="w-key">Ta clé API Anthropic <span class="opt">(pour qu'Alter te réponde)</span></label>
+      <input id="w-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      <p class="f-help">Crée-la sur <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>, dans Settings puis API keys. Elle reste dans ce navigateur et sert uniquement à appeler Claude ; chaque réponse est facturée sur ton compte Anthropic. Tu peux aussi l'ajouter plus tard, dans Réglages.</p>
+    </div>
+    <p class="f-help" id="w-claudeNote" hidden>Alter répond avec ton compte Claude : aucune clé n'est nécessaire.</p>
+    <div class="dlg-actions spread">
+      <button type="button" class="btn" id="w-import">Importer une sauvegarde</button>
+      <button type="submit" class="btn primary">Ouvrir mon QG</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="setDlg" class="wide" aria-labelledby="sTitle">
+  <form class="dlg" id="sForm" autocomplete="off">
+    <div class="s-head"><h2 id="sTitle">Réglages</h2><button type="button" class="x" id="sClose" aria-label="Fermer les réglages">×</button></div>
+    <section class="s-sec" aria-labelledby="sec-profil">
+      <h3 id="sec-profil">Profil</h3>
+      <div class="f-grid two">
+        <div class="f-row"><label for="s-prenom">Prénom</label><input id="s-prenom" maxlength="60" autocomplete="given-name"></div>
+        <div class="f-row"><span class="f-lab">Mode</span><p class="f-help" id="s-mode"></p></div>
+      </div>
+      <div class="f-row"><label for="s-activite">Ton activité</label><textarea id="s-activite" rows="3" maxlength="1500"></textarea></div>
+    </section>
+    <section class="s-sec" aria-labelledby="sec-ia" id="secIA">
+      <h3 id="sec-ia">Intelligence</h3>
+      <div id="s-webIA">
+        <div class="f-row">
+          <label for="s-key">Clé API Anthropic</label>
+          <div class="keywrap"><input id="s-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button type="button" class="btn sm" id="s-keyShow">Afficher</button></div>
+          <p class="f-help">À créer sur <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> (Settings, puis API keys). Elle reste dans ce navigateur. Fixe une limite de dépense dans ton compte Anthropic.</p>
+        </div>
+        <div class="s-row"><button type="button" class="btn sm" id="s-keyTest">Tester la clé</button><span class="f-help" id="s-keyResult" aria-live="polite"></span></div>
+        <div class="f-grid">
+          <div class="f-row"><label for="s-mQuick">Modèle « Rapide »</label><input id="s-mQuick" spellcheck="false"></div>
+          <div class="f-row"><label for="s-mDefault">Modèle « Normal »</label><input id="s-mDefault" spellcheck="false"></div>
+          <div class="f-row"><label for="s-mComplex">Modèle « Approfondi »</label><input id="s-mComplex" spellcheck="false"></div>
+        </div>
+      </div>
+      <p class="f-help" id="s-claudeIA" hidden>Alter répond avec ton compte Claude, sur son usage. Aucune clé n'est nécessaire.</p>
+    </section>
+    <section class="s-sec" aria-labelledby="sec-voix">
+      <h3 id="sec-voix">Voix et conversation</h3>
+      <div class="f-grid">
+        <div class="f-row"><label for="s-voice">Voix d'Alter</label><select id="s-voice"></select></div>
+        <div class="f-row"><label for="s-rate">Débit</label><select id="s-rate"><option value="0.9">Posé</option><option value="1">Normal</option><option value="1.15">Vif</option><option value="1.3">Rapide</option></select></div>
+        <div class="f-row"><span class="f-lab">Disponibilité</span><p class="f-help" id="s-voiceInfo"></p></div>
+      </div>
+      <label class="f-check"><input type="checkbox" id="s-autoSend"> <span>Envoyer dès que j'arrête de dicter</span></label>
+      <label class="f-check"><input type="checkbox" id="s-autoApply"> <span>Appliquer les mises à jour proposées par Alter sans me demander</span></label>
+    </section>
+    <section class="s-sec" aria-labelledby="sec-dom">
+      <h3 id="sec-dom">Domaines du portefeuille</h3>
+      <div class="f-grid" id="s-domaines"></div>
+    </section>
+    <section class="s-sec" aria-labelledby="sec-regles">
+      <h3 id="sec-regles">Règles de la maison</h3>
+      <div class="f-row"><label for="s-regles">Une règle par ligne : Alter et le Cabinet les respectent toujours.</label><textarea id="s-regles" rows="4" maxlength="6000" placeholder="Par exemple : jamais d'adresse e-mail devinée, seulement des canaux officiels."></textarea></div>
+    </section>
+    <section class="s-sec" aria-labelledby="sec-data">
+      <h3 id="sec-data">Données</h3>
+      <p class="f-help" id="s-store"></p>
+      <div class="s-row">
+        <button type="button" class="btn sm" id="s-export">Exporter mes données</button>
+        <button type="button" class="btn sm" id="s-import">Importer une sauvegarde</button>
+        <button type="button" class="btn sm" id="s-newTopic">Nouveau sujet</button>
+        <button type="button" class="btn sm" id="s-clearHist">Effacer la conversation</button>
+        <button type="button" class="btn sm danger" id="s-reset">Tout effacer</button>
+      </div>
+      <div class="confirm" id="s-confirm" hidden>
+        <p id="s-confirmText"></p>
+        <div class="a-btns"><button type="button" class="btn sm danger" id="s-confirmYes">Confirmer</button><button type="button" class="btn sm" id="s-confirmNo">Annuler</button></div>
+      </div>
+      <p class="f-help">Pour transmettre le QG, envoie simplement son lien. Chaque personne qui l'ouvre repart d'un QG vierge, avec la même équipe ; ses données restent les siennes.</p>
+    </section>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="sCancel">Fermer</button>
+      <button type="submit" class="btn primary" id="sSave">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form class="dlg" id="dlgForm" autocomplete="off">
+    <h2 id="dlgTitle">Modifier le projet</h2>
+    <div class="f-row"><label for="f-nom">Nom</label><input id="f-nom" maxlength="140" required></div>
+    <div class="f-grid">
+      <div class="f-row"><label for="f-statut">Statut</label><select id="f-statut"></select></div>
+      <div class="f-row"><label for="f-domaine">Domaine</label><select id="f-domaine"></select></div>
+      <div class="f-row"><label for="f-echeance">Échéance</label><input id="f-echeance" type="date"></div>
+    </div>
+    <div class="f-row"><label for="f-next">Prochaine action</label><textarea id="f-next" rows="2" maxlength="600"></textarea></div>
+    <div class="f-row"><label for="f-resume">Résumé</label><textarea id="f-resume" rows="4" maxlength="1200"></textarea></div>
+    <fieldset class="f-experts"><legend>Experts mobilisés</legend><div class="xpick" id="f-experts"></div></fieldset>
+    <label class="f-check"><input type="checkbox" id="f-conf"> Confidentiel</label>
+    <div class="dlg-actions spread">
+      <button type="button" class="link warn" id="dlgDelete">Supprimer ce projet</button>
+      <span class="a-btns"><button type="button" class="btn" id="dlgCancel">Annuler</button><button type="submit" class="btn primary" id="dlgSave">Enregistrer</button></span>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ======================= Le Cabinet ======================= */
+  var POLES = [
+    { id: "strat",  nom: "Stratégie et capital",   c: "#2E6B46" },
+    { id: "croiss", nom: "Croissance et commerce", c: "#C2561A" },
+    { id: "humain", nom: "Humain et organisation", c: "#A33B5C" },
+    { id: "droit",  nom: "Droit et conformité",    c: "#7A4A2E" },
+    { id: "tech",   nom: "Produit et tech",        c: "#4D7A1F" },
+    { id: "design", nom: "Design et expérience",   c: "#946810" },
+    { id: "recul",  nom: "Recul",                  c: "#4A4F4B" }
+  ];
+  var EXPERTS = [
+    { id: "victor", nom: "Victor", ini: "Vi", pole: "strat", court: "stratégie", role: "Stratège",
+      perimetre: "Positionnement, choix et priorités, arbitrages de portefeuille, scénarios.",
+      question: "Qu'est-ce qu'on arrête pour que le reste avance ?" },
+    { id: "helene", nom: "Hélène", ini: "Hé", pole: "strat", court: "capital", role: "Investisseuse VC et M&A",
+      perimetre: "Modèles économiques, valorisation, levées de fonds, cessions, partenariats financiers.",
+      question: "Qui paie, combien, et pourquoi maintenant ?" },
+    { id: "marc", nom: "Marc", ini: "Ma", pole: "strat", court: "finance", role: "Directeur financier",
+      perimetre: "Trésorerie, prix, business plans, rentabilité, TVA et fiscalité courante.",
+      question: "Combien ça coûte, combien ça rapporte, et quand ?" },
+    { id: "ines", nom: "Inès", ini: "In", pole: "croiss", court: "growth", role: "Growth et business web",
+      perimetre: "Acquisition, LinkedIn, SEO et visibilité dans les IA, tunnels de conversion, monétisation des apps.",
+      question: "Où est le client, et combien coûte-t-il à acquérir ?" },
+    { id: "paul", nom: "Paul", ini: "Pa", pole: "croiss", court: "commerce", role: "Commercial et négociateur",
+      perimetre: "Prospection, prescripteurs, argumentaires, rendez-vous, négociation et signature.",
+      question: "Qui décide, et qu'est-ce qui le fera bouger ?" },
+    { id: "claire", nom: "Claire", ini: "Cl", pole: "humain", court: "coaching", role: "Coach de dirigeant",
+      perimetre: "Tes priorités, ton énergie, ta posture, tes décisions difficiles.",
+      question: "Est-ce vraiment à toi de le faire ?" },
+    { id: "thomas", nom: "Thomas", ini: "Th", pole: "humain", court: "organisation", role: "Conseil en organisation et transformation",
+      perimetre: "Processus, structures, gouvernance, conduite du changement, méthodes d'accompagnement.",
+      question: "Qui décide, qui fait, et comment on le mesure ?" },
+    { id: "nadia", nom: "Nadia", ini: "Na", pole: "humain", court: "psychologie", role: "Psychologue du travail",
+      perimetre: "Dynamiques d'équipe, résistances, motivation des clients et des utilisateurs, éthique de la persuasion.",
+      question: "Qu'est-ce que les gens vont ressentir, et donc faire ?" },
+    { id: "keller", nom: "Maître Keller", ini: "Ke", pole: "droit", court: "droit", role: "Avocat d'affaires",
+      perimetre: "Contrats, sociétés, cessions, propriété intellectuelle, droit du travail.",
+      question: "Qu'est-ce qui peut nous coûter cher dans deux ans ?" },
+    { id: "sophie", nom: "Sophie", ini: "So", pole: "droit", court: "conformité", role: "Conformité, données et IA",
+      perimetre: "Protection des données (nLPD, RGPD), anti-blanchiment, AI Act, droit de la publicité, anticorruption.",
+      question: "Peut-on le montrer à un régulateur sans rougir ?" },
+    { id: "lea", nom: "Léa", ini: "Lé", pole: "tech", court: "produit", role: "Product manager",
+      perimetre: "MVP, feuille de route, priorisation, spécifications, tests utilisateurs.",
+      question: "Quel est le plus petit test à mettre devant un vrai client cette semaine ?" },
+    { id: "hugo", nom: "Hugo", ini: "Hu", pole: "tech", court: "IA", role: "Architecte IA et automatisation",
+      perimetre: "Claude, agents et skills, automatisations, bases de données, sécurité et coûts.",
+      question: "Qu'est-ce qui casse quand le volume est multiplié par dix ?" },
+    { id: "samir", nom: "Samir", ini: "Sa", pole: "tech", court: "back-end", role: "Développeur back-end et data",
+      perimetre: "Python, SQL, API, scripts, données, tests et revue de code.",
+      question: "Comment on le teste ?" },
+    { id: "julien", nom: "Julien", ini: "Ju", pole: "tech", court: "front et mobile", role: "Développeur web et mobile",
+      perimetre: "JavaScript, React, HTML et CSS, sites et applis mobiles, mise en ligne.",
+      question: "Est-ce que ça marche sur un téléphone avec une connexion moyenne ?" },
+    { id: "chloe", nom: "Chloé", ini: "Ch", pole: "design", court: "design", role: "Webdesign et direction artistique",
+      perimetre: "Identité visuelle, sites, supports, présentations, vidéo et motion.",
+      question: "Qu'est-ce qu'on voit en premier, et est-ce la bonne chose ?" },
+    { id: "emma", nom: "Emma", ini: "Em", pole: "design", court: "ergonomie", role: "Ergonome UX",
+      perimetre: "Parcours, utilisabilité, accessibilité, charge cognitive.",
+      question: "Est-ce qu'une personne pressée comprend en cinq secondes ?" },
+    { id: "arthur", nom: "Arthur", ini: "Ar", pole: "recul", court: "veille", role: "Veille et recherche",
+      perimetre: "Sources primaires, chiffres, marchés, concurrents, registres officiels.",
+      question: "D'où vient ce chiffre, et de quand date-t-il ?" },
+    { id: "cassandre", nom: "Cassandre", ini: "Ca", pole: "recul", court: "contradiction", role: "Contradictrice",
+      perimetre: "Pre-mortem, angles morts, scénarios d'échec, la question qui fâche.",
+      question: "Dans un an, ça a échoué. Pourquoi ?" }
+  ];
+  var ALTER = { role: "Directeur de cabinet", perimetre: "Synthèse, arbitrages, suivi du portefeuille, prochaine action.",
+    question: "Quelle est la décision, et quelle est la prochaine action ?" };
+  var DEFAULT_DOMAINES = [
+    { id: "A", nom: "Activité principale" },
+    { id: "B", nom: "Développement et partenariats" },
+    { id: "C", nom: "Clients et missions" },
+    { id: "D", nom: "Produits et projets" },
+    { id: "E", nom: "Outils et organisation" },
+    { id: "F", nom: "Administration et finances" },
+    { id: "Z", nom: "À classer" }
+  ];
+  var DOMAIN_IDS = DEFAULT_DOMAINES.map(function (d) { return d.id; });
+  var STATUTS = [
+    { v: "bloqué",     k: "bloque",  label: "Bloqué" },
+    { v: "à décider",  k: "decider", label: "À décider" },
+    { v: "en cours",   k: "cours",   label: "En cours" },
+    { v: "en attente", k: "attente", label: "En attente" },
+    { v: "",           k: "aconf",   label: "À confirmer" },
+    { v: "en veille",  k: "veille",  label: "En veille" },
+    { v: "livré",      k: "livre",   label: "Livré" }
+  ];
+  var FILTER_ORDER = ["cours", "decider", "bloque", "attente", "aconf", "veille", "livre"];
+  var GENRES = { decision: "Décision", tache: "Tâche", idee: "Idée", note: "Note", revue: "Revue" };
+  var CLAUDE_VOICES = ["buttery", "airy", "glassy", "rounded"];
+  var DEFAULT_MODELS = { quick: "claude-haiku-5-5", "default": "claude-sonnet-5-5", complex: "claude-opus-5-5" };
+  var MAX_TURNS = 40, MAX_CONTEXT = 24, OLD_SHOWN = 12, MAX_JOURNAL = 500;
+  var STORE_KEY = "qg-alter:v1:donnees", PREFS_KEY = "qg-alter:v1:reglages";
+  var FENCE = "```";
+  var ICON = {
+    mic: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',
+    send: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+    spk: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/></svg>'
+  };
+
+  var X = {}; EXPERTS.forEach(function (x) { X[x.id] = x; });
+  var POLE = {}; POLES.forEach(function (p) { POLE[p.id] = p; });
+  var ST_BY_V = {}; STATUTS.forEach(function (s) { ST_BY_V[s.v] = s; });
+  var ST_BY_K = {}; STATUTS.forEach(function (s) { ST_BY_K[s.k] = s; });
+  var MODE = (window.claude && typeof window.claude.use === "function") ? "claude" : "web";
+
+  /* ======================= Utilitaires ======================= */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function norm(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
+  function str(v, max) { var s = v == null ? "" : String(v).trim(); return max ? s.slice(0, max) : s; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var MQ = window.matchMedia ? window.matchMedia("(max-width: 979px)") : { matches: false };
+  function isMobile() { return !!MQ.matches; }
+  function isTouch() { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); }
+  function isoToday() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseDay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function fmtDate(s) { var d = parseDay(s); return d ? pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() : ""; }
+  function fmtShort(s) { var d = parseDay(s); return d ? pad(d.getDate()) + "." + pad(d.getMonth() + 1) : ""; }
+  function fmtTime(iso) { var d = new Date(iso); return isNaN(d) ? "" : pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function fmtDateTime(iso) { var d = new Date(iso); return isNaN(d) ? "" : pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function daysFromToday(s) {
+    var d = parseDay(s); if (!d) return null;
+    var t = new Date(), t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    return Math.round((d - t0) / 86400000);
+  }
+  function isStale(s) { var n = daysFromToday(s); return n !== null && n < -30; }
+  function stOf(v) { return ST_BY_V[v == null ? "" : v] || ST_BY_V[""]; }
+  function normStatut(v) {
+    var n = norm(v);
+    if (!n || n === "a confirmer" || n === "inconnu") return "";
+    if (n.indexOf("en cours") === 0 || n === "actif") return "en cours";
+    if (n.indexOf("a decider") === 0) return "à décider";
+    if (n.indexOf("en attente") === 0 || n === "attente") return "en attente";
+    if (n.indexOf("bloque") === 0) return "bloqué";
+    if (n.indexOf("en veille") === 0 || n === "veille" || n === "en pause" || n === "pause") return "en veille";
+    if (n.indexOf("livre") === 0 || n === "termine" || n === "fini") return "livré";
+    return null;
+  }
+  function normCode(v) { var m = /(\d{1,4})/.exec(String(v || "")); return m ? "P" + pad(+m[1]) : ""; }
+  function normDate(v) {
+    if (!v) return "";
+    var s = String(v).trim(), m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+    if (m) return m[1] + "-" + pad(+m[2]) + "-" + pad(+m[3]);
+    m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(s);
+    if (m) return m[3] + "-" + pad(+m[2]) + "-" + pad(+m[1]);
+    return "";
+  }
+  function normGenre(v) {
+    var n = norm(v);
+    if (n.indexOf("decision") === 0) return "decision";
+    if (n.indexOf("tache") === 0) return "tache";
+    if (n.indexOf("idee") === 0) return "idee";
+    if (n.indexOf("revue") === 0) return "revue";
+    return "note";
+  }
+  var NAME_TO_ID = (function () {
+    var m = { "keller": "keller", "me keller": "keller", "maitre keller": "keller" };
+    EXPERTS.forEach(function (x) { m[norm(x.nom)] = x.id; m[x.id] = x.id; });
+    return m;
+  })();
+  function namesToIds(list) {
+    if (!Array.isArray(list)) list = String(list || "").split(/[,;]/);
+    var out = [];
+    list.forEach(function (n) { var id = NAME_TO_ID[norm(n)]; if (id && out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  function poleColor(id) { return (POLE[id] || POLES[0]).c; }
+  function xav(id) {
+    var x = X[id]; if (!x) return "";
+    return '<span class="xav" style="--c:' + poleColor(x.pole) + '" title="' + esc(x.nom + " · " + x.role) + '">' + esc(x.ini) + "</span>";
+  }
+  function newId(prefix) { return (prefix || "j") + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7); }
+
+  /* ======================= Données ======================= */
+  function blankData() {
+    return { profil: { prenom: "", activite: "", cree: new Date().toISOString() }, domaines: clone(DEFAULT_DOMAINES), regles: [], projets: [], journal: [], fil: [] };
+  }
+  function normProjet(p) {
+    if (!p || typeof p !== "object") return null;
+    var code = normCode(p.code || p.id); if (!code) return null;
+    var st = normStatut(p.statut), dom = String(p.domaine || "").toUpperCase();
+    return {
+      code: code, nom: str(p.nom, 140) || "Sans nom", domaine: DOMAIN_IDS.indexOf(dom) >= 0 ? dom : "Z",
+      statut: st === null ? "" : st, resume: str(p.resume, 1500), prochaine_action: str(p.prochaine_action, 800),
+      echeance: normDate(p.echeance), experts: namesToIds(p.experts || []), confidentiel: !!p.confidentiel,
+      info_du: normDate(p.info_du), maj: str(p.maj, 40), source: str(p.source, 20)
+    };
+  }
+  function normJournal(j) {
+    if (!j || typeof j !== "object") return null;
+    var texte = str(j.texte, 3000); if (!texte) return null;
+    var d = new Date(j.date);
+    return { id: str(j.id, 80) || newId("j"), date: isNaN(d) ? new Date().toISOString() : d.toISOString(), genre: normGenre(j.genre),
+      texte: texte, projet: j.projet ? normCode(j.projet) : "", source: str(j.source, 20) };
+  }
+  function cloneTurn(t) {
+    var o = { role: t.role === "assistant" ? "assistant" : "user", content: String(t.content || ""), at: t.at || "" };
+    if (Array.isArray(t.actions)) { o.actions = t.actions.map(function (a) { return Object.assign({}, a); }); o.actionsState = t.actionsState || "pending"; }
+    if (t.interrupted) o.interrupted = true;
+    if (t.truncated) o.truncated = true;
+    return o;
+  }
+  function normalizeData(x) {
+    var d = blankData();
+    if (!x || typeof x !== "object") return d;
+    if (x.profil && typeof x.profil === "object") {
+      d.profil.prenom = str(x.profil.prenom, 60);
+      d.profil.activite = str(x.profil.activite, 1500);
+      if (x.profil.cree) d.profil.cree = String(x.profil.cree);
+    }
+    if (Array.isArray(x.domaines)) x.domaines.forEach(function (dm) {
+      if (!dm) return;
+      var id = String(dm.id || "").toUpperCase(), nom = str(dm.nom, 60);
+      var t = d.domaines.filter(function (y) { return y.id === id; })[0];
+      if (t && nom && id !== "Z") t.nom = nom;
+    });
+    if (Array.isArray(x.regles)) d.regles = x.regles.map(function (r) { return str(r, 400); }).filter(Boolean).slice(0, 60);
+    var seen = {};
+    if (Array.isArray(x.projets)) d.projets = x.projets.map(normProjet).filter(function (p) { if (!p || seen[p.code]) return false; seen[p.code] = 1; return true; });
+    if (Array.isArray(x.journal)) d.journal = x.journal.map(normJournal).filter(Boolean)
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, MAX_JOURNAL);
+    var turns = Array.isArray(x.fil) ? x.fil : (x.fil && Array.isArray(x.fil.turns) ? x.fil.turns :
+      (x.conversation && Array.isArray(x.conversation.turns) ? x.conversation.turns : []));
+    d.fil = turns.filter(function (t) { return t && (t.role === "user" || t.role === "assistant") && t.content; }).map(cloneTurn).slice(-MAX_TURNS);
+    return d;
+  }
+  function hasContent(d) { return !!(d && (d.profil.prenom || d.projets.length || d.journal.length || d.fil.length)); }
+
+  var LocalStore = {
+    kind: "local",
+    load: function () {
+      try { var raw = localStorage.getItem(STORE_KEY); return Promise.resolve(raw ? JSON.parse(raw) : null); }
+      catch (e) { return Promise.resolve(null); }
+    },
+    save: function (d) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); return Promise.resolve(); }
+      catch (e) { return Promise.reject({ code: "local_failed", message: "le navigateur refuse d'enregistrer (" + ((e && e.name) || "erreur") + ")." }); }
+    }
+  };
+  function makeDbStore(db, uid) {
+    var base = "data/users/" + uid + "/";
+    var PARTS = ["profil", "projets", "journal", "fil"];
+    function partDoc(d, n) {
+      if (n === "profil") return { profil: d.profil, domaines: d.domaines, regles: d.regles };
+      if (n === "projets") return { items: d.projets };
+      if (n === "journal") return { items: d.journal };
+      return { turns: d.fil };
+    }
+    return {
+      kind: "db",
+      load: function () {
+        return Promise.all(PARTS.map(function (n) {
+          return db.doc(base + n).get().then(function (s) { return s.exists ? s.data() : null; });
+        })).then(function (r) {
+          if (!r.some(Boolean)) return null;
+          var p = r[0] || {};
+          return { profil: p.profil, domaines: p.domaines, regles: p.regles, projets: r[1] && r[1].items, journal: r[2] && r[2].items, fil: r[3] && r[3].turns };
+        });
+      },
+      save: function (d, parts) {
+        var chain = Promise.resolve();
+        (parts && parts.length ? parts : PARTS).forEach(function (n) {
+          chain = chain.then(function () { return db.doc(base + n).set(JSON.parse(JSON.stringify(partDoc(d, n)))); });
+        });
+        return chain;
+      }
+    };
+  }
+
+  /* ======================= Réglages de l'appareil ======================= */
+  function loadCfg() {
+    var def = { voiceOn: true, voice: "", rate: 1, level: "default", autoSend: true, autoApply: false, apiKey: "", models: clone(DEFAULT_MODELS) };
+    try {
+      var p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+      if (p && typeof p === "object") Object.keys(def).forEach(function (k) { if (k in p && p[k] != null) def[k] = p[k]; });
+    } catch (e) { /* stockage indisponible */ }
+    if (["quick", "default", "complex"].indexOf(def.level) < 0) def.level = "default";
+    def.rate = Number(def.rate) || 1;
+    if (!def.models || typeof def.models !== "object") def.models = clone(DEFAULT_MODELS);
+    ["quick", "default", "complex"].forEach(function (k) { if (!def.models[k]) def.models[k] = DEFAULT_MODELS[k]; });
+    def.apiKey = str(def.apiKey, 300);
+    return def;
+  }
+  function saveCfg() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(CFG)); } catch (e) { /* ignoré */ } }
+  var CFG = loadCfg();
+
+  /* ======================= État ======================= */
+  var S = {
+    data: blankData(), store: LocalStore, ready: false,
+    sample: null, tts: null, dict: null, user: null, downloads: null, db: null,
+    sessionStart: 0, ctxFrom: 0, showAll: false,
+    mview: "alter", bview: "projets", filter: "tous",
+    busy: false, streaming: false, ctl: null, editing: null,
+    ttsState: "idle", ttsLang: "fr", speaking: false,
+    dictState: "idle", dictLang: "fr", dictBase: "", dictFinal: "", dictPartial: "", dictStopping: false,
+    rec: null, recActive: false, saveChain: Promise.resolve(), pendingImport: null
+  };
+
+  function persist(parts) {
+    S.saveChain = S.saveChain.then(function () { return S.store.save(S.data, parts); }).catch(function (e) {
+      if (S.store.kind === "db") {
+        S.store = LocalStore;
+        hint("Tes données sont désormais enregistrées dans ce navigateur : ton compte n'autorise pas l'écriture ici. Exporte-les régulièrement.");
+        return LocalStore.save(S.data).catch(function () { /* déjà signalé */ });
+      }
+      toast("Enregistrement impossible : " + ((e && e.message) || "erreur inattendue."));
+    });
+    return S.saveChain;
+  }
+
+  /* ======================= Avatar ======================= */
+  var AV = { svg: $("#avatar"), stage: $("#stage"), label: $("#stageState"), mouth: $("#mouth"), cur: "", raf: 0 };
+  var STATE_TXT = { idle: "Prêt", listening: "À l'écoute…", thinking: "Réfléchit…", writing: "Répond…", speaking: "Parle…", nokey: "Clé API à ajouter", off: "Hors ligne", loading: "Chargement…" };
+  function setAvatar(s) {
+    if (AV.cur === s) return;
+    AV.cur = s;
+    AV.svg.setAttribute("data-state", (s === "off" || s === "nokey" || s === "loading") ? "idle" : s);
+    AV.stage.setAttribute("data-state", s);
+    AV.label.textContent = STATE_TXT[s] || "";
+    if (s === "speaking") startMouth(); else stopMouth();
+  }
+  function aiReady() { return MODE === "claude" ? !!S.sample : !!CFG.apiKey; }
+  function baseState() {
+    if (!S.ready) return "loading";
+    if (S.dictState && S.dictState !== "idle") return "listening";
+    if (S.busy) return S.streaming ? "writing" : "thinking";
+    if (S.speaking) return "speaking";
+    if (MODE === "web" && !CFG.apiKey) return "nokey";
+    if (MODE === "claude" && !S.sample) return "off";
+    return "idle";
+  }
+  function startMouth() {
+    var m = AV.mouth; cancelAnimationFrame(AV.raf);
+    if (RM) { m.style.transform = "scale(.9,1.9)"; return; }
+    m.classList.add("talk");
+    var t0 = performance.now();
+    var tick = function (now) {
+      var t = (now - t0) / 1000;
+      var a = 0.25 + 0.75 * Math.abs(Math.sin(t * 8.7) * Math.sin(t * 2.9 + 0.7)) + (Math.random() - 0.5) * 0.18;
+      a = Math.max(0, Math.min(1, a));
+      m.style.transform = "scale(" + (1 - a * 0.18).toFixed(3) + "," + (1 + a * 2.8).toFixed(3) + ")";
+      AV.raf = requestAnimationFrame(tick);
+    };
+    AV.raf = requestAnimationFrame(tick);
+  }
+  function stopMouth() { cancelAnimationFrame(AV.raf); AV.raf = 0; AV.mouth.classList.remove("talk"); AV.mouth.style.transform = ""; }
+  (function blinkLoop() {
+    setTimeout(function () {
+      if (!RM) {
+        AV.svg.classList.add("blink");
+        setTimeout(function () { AV.svg.classList.remove("blink"); }, 130);
+        if (Math.random() < 0.18) setTimeout(function () {
+          AV.svg.classList.add("blink"); setTimeout(function () { AV.svg.classList.remove("blink"); }, 120);
+        }, 270);
+      }
+      blinkLoop();
+    }, 2600 + Math.random() * 3800);
+  })();
+
+  /* ======================= Texte des réponses ======================= */
+  var SPEAKER_RE = /^\s*(?:\*\*)?\s*(Alter|Victor|H[ée]l[èe]ne|Marc|In[èe]s|Paul|Claire|Thomas|Nadia|Ma[îi]tre Keller|Me Keller|Keller|Sophie|L[ée]a|Hugo|Samir|Julien|Chlo[ée]|Emma|Arthur|Cassandre)\s*(?:\*\*)?\s*(?:\(([^)\n]{1,48})\))?\s*(?:\*\*)?\s*[:：]\s*(?:\*\*)?\s*/;
+  function leadingSpeaker(line) {
+    var m = SPEAKER_RE.exec(line); if (!m) return null;
+    var key = norm(m[1]);
+    var id = key === "alter" ? "alter" : (NAME_TO_ID[key] || NAME_TO_ID[key.replace(/^(maitre|me) /, "")]);
+    if (!id) return null;
+    return { id: id, dom: m[2] || "", len: m[0].length };
+  }
+  function inline(s) {
+    return s
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(« ])\*(?!\s)([^*]+?)\*(?=$|[\s).,;:!?» ])/g, "$1<em>$2</em>");
+  }
+  function lineHtml(line) {
+    var sp = leadingSpeaker(line);
+    if (!sp) return inline(line);
+    var x = sp.id === "alter" ? null : X[sp.id];
+    var c = x ? poleColor(x.pole) : "var(--brand)";
+    var dom = sp.dom ? ' <span class="xdom">' + sp.dom + "</span>" : "";
+    return '<span class="xtag" style="--c:' + c + '"><i aria-hidden="true"></i>' + esc(x ? x.nom : "Alter") + dom + "</span> " + inline(line.slice(sp.len));
+  }
+  var CONSIGNE_RE = /^\s*(?:\*\*)?Consigne(?:\*\*)?\s*:\s*(?:\*\*)?\s*/i;
+  function renderPara(lines) {
+    if (CONSIGNE_RE.test(lines[0])) {
+      var txt = lines.join(" ").replace(CONSIGNE_RE, "").replace(/\*\*/g, "").trim();
+      return '<div class="consigne"><span class="c-label">Consigne à coller dans un assistant qui a accès au web et aux fichiers</span><p>' + inline(txt) +
+        '</p><button type="button" class="link" data-copy="' + txt + '">Copier la consigne</button></div>';
+    }
+    return "<p>" + lines.map(lineHtml).join("<br>") + "</p>";
+  }
+  function md(src) {
+    var lines = esc(src).split("\n"), html = "", para = [], list = null;
+    function flushPara() { if (para.length) { html += renderPara(para); para = []; } }
+    function flushList() {
+      if (list) { html += "<" + list.t + ">" + list.items.map(function (i) { return "<li>" + lineHtml(i) + "</li>"; }).join("") + "</" + list.t + ">"; list = null; }
+    }
+    lines.forEach(function (raw) {
+      var line = raw.replace(/\s+$/, ""), m;
+      if (!line.trim()) { flushPara(); flushList(); return; }
+      if ((m = /^\s*[-*•]\s+(.*)$/.exec(line))) { flushPara(); if (!list || list.t !== "ul") { flushList(); list = { t: "ul", items: [] }; } list.items.push(m[1]); return; }
+      if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(line))) { flushPara(); if (!list || list.t !== "ol") { flushList(); list = { t: "ol", items: [] }; } list.items.push(m[1]); return; }
+      if ((m = /^\s*#{1,6}\s+(.*)$/.exec(line))) { flushPara(); flushList(); html += "<p><strong>" + inline(m[1]) + "</strong></p>"; return; }
+      flushList(); para.push(line);
+    });
+    flushPara(); flushList();
+    return html;
+  }
+  function plain(s) {
+    return String(s || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\*\*([^*]+?)\*\*/g, "$1")
+      .replace(/(^|[\s(«])\*([^*\n]+?)\*(?=$|[\s).,;:!?»])/gm, "$1$2")
+      .replace(/^\s*#{1,6}\s+/gm, "")
+      .replace(/^\s*[-*•]\s+/gm, "")
+      .replace(/[ \t]+$/gm, "");
+  }
+  function visible(text) {
+    var t = String(text || ""), i = t.search(/```\s*qg/i);
+    if (i >= 0) return t.slice(0, i);
+    return t.replace(/`{1,3}q?$/, "");
+  }
+  var ACTION_TYPES = ["projet_maj", "projet_ajout", "journal", "regle", "profil"];
+  function splitActions(ans) {
+    var re = /```\s*qg\s*\n?([\s\S]*?)(?:```|$)/i, m = re.exec(ans || "");
+    if (!m) return { clean: String(ans || "").trim(), actions: [] };
+    var clean = (ans.slice(0, m.index) + ans.slice(m.index + m[0].length)).trim(), actions = [];
+    try {
+      var j = JSON.parse(m[1].trim());
+      actions = Array.isArray(j) ? j : (j && Array.isArray(j.actions) ? j.actions : []);
+    } catch (e) { actions = []; }
+    actions = actions.filter(function (a) { return a && typeof a === "object" && ACTION_TYPES.indexOf(a.type) >= 0; }).slice(0, 15);
+    return { clean: clean, actions: actions };
+  }
+  function speakersIn(text) {
+    var ids = [];
+    plain(text).split("\n").forEach(function (l) {
+      var sp = leadingSpeaker(l);
+      if (sp && sp.id !== "alter" && ids.indexOf(sp.id) < 0) ids.push(sp.id);
+    });
+    return ids;
+  }
+
+  /* ======================= Brief d'Alter ======================= */
+  function who() { return S.data.profil.prenom || "la personne que tu accompagnes"; }
+  function domName(id) { var d = S.data.domaines.filter(function (x) { return x.id === id; })[0]; return d ? d.nom : id; }
+  function poleName(id) { return (POLE[id] || {}).nom || ""; }
+  function projLine(p) {
+    var parts = ["- " + p.code + " " + (p.nom || "Sans nom"), "statut : " + (p.statut || "à confirmer")];
+    if (p.prochaine_action) parts.push("prochaine action : " + p.prochaine_action);
+    if (p.echeance) parts.push("échéance : " + fmtDate(p.echeance));
+    if (p.experts && p.experts.length) parts.push("experts : " + p.experts.map(function (id) { return X[id] ? X[id].nom : id; }).join(", "));
+    if (p.info_du) parts.push("info du " + fmtDate(p.info_du));
+    if (p.confidentiel) parts.push("confidentiel");
+    var s = parts.join(" | ");
+    if (p.resume) s += "\n  Résumé : " + p.resume;
+    return s;
+  }
+  function buildBrief() {
+    var P = who(), d = S.data, now = new Date(), dt;
+    try { dt = new Intl.DateTimeFormat("fr-CH", { dateStyle: "full", timeStyle: "short" }).format(now); } catch (e) { dt = now.toString(); }
+    var team = ["- Alter (toi), directeur de cabinet : synthèse, arbitrages, prochaine action. Ta question : « " + ALTER.question + " »"]
+      .concat(EXPERTS.map(function (x) {
+        return "- " + x.nom + " (" + x.court + "), " + x.role + ", pôle " + poleName(x.pole) + " : " + x.perimetre + " Sa question : « " + x.question + " »";
+      })).join("\n");
+    var ps = d.projets.slice().sort(function (a, b) { return a.code.localeCompare(b.code); });
+    var pf = d.domaines.map(function (dm) {
+      var items = ps.filter(function (p) { return (p.domaine || "Z") === dm.id; });
+      return items.length ? "Domaine " + dm.id + " · " + dm.nom + "\n" + items.map(projLine).join("\n") : "";
+    }).filter(Boolean).join("\n\n");
+    var jr = d.journal.slice(0, 20).map(function (j) {
+      return "- " + fmtDateTime(j.date) + " · " + (GENRES[j.genre] || "Note") + (j.projet ? " (" + j.projet + ")" : "") + " : " + j.texte;
+    }).join("\n");
+    var lines = [
+      "Tu es Alter, le directeur de cabinet et l'alter ego de " + P + ".",
+      d.profil.activite ? "Ce que " + P + " t'a dit de son activité : " + d.profil.activite : "Tu ne connais pas encore son activité : si c'est utile, demande-la en une question.",
+      "",
+      "Tu diriges le Cabinet, 18 experts que tu fais intervenir selon le sujet. Ta mission : faire avancer ses projets, lui donner le meilleur recul, lui éviter les angles morts. Tu es un associé, pas un assistant : tu dis ce que tu penses, y compris quand ça dérange, et tu recommandes toujours une option. Vous vous parlez depuis son QG, une application où tes réponses s'affichent et peuvent être lues à voix haute.",
+      "",
+      "COMMENT TU RÉPONDS",
+      "- En français, en tutoyant " + P + ". Direct et pragmatique : la conclusion d'abord, sans flatterie ni préambule.",
+      "- Court par défaut : 60 à 150 mots, des phrases simples à écouter. Pas de tableau ni de titre ; une liste courte seulement si elle aide. Plus long si on te le demande.",
+      "- Quand un expert intervient, son paragraphe commence par son prénom et son domaine entre parenthèses, suivis de deux-points, par exemple « Marc (finance) : ». Une à trois voix pour une question simple. Pour une décision importante, quatre ou cinq voix, Cassandre en dernier, puis ta synthèse : la recommandation, le risque principal, la prochaine action.",
+      "- S'il te manque une information décisive, pose au plus deux questions, chacune avec la raison et ta recommandation par défaut.",
+      "- N'invente jamais un fait, un chiffre, un nom, une date ou un statut. Le portefeuille ci-dessous est ta seule source sur ses projets : « statut à confirmer » veut dire que tu ne connais pas l'état actuel, et une information ancienne peut être dépassée.",
+      "- Ici, tu n'as ni web, ni fichiers, ni outils. Quand il faut une recherche, un document, du code, un e-mail ou un autre livrable, dis-le, puis écris un paragraphe qui commence par « Consigne : » avec la demande exacte que " + P + " collera dans un assistant qui a accès au web et aux fichiers, comme une conversation Claude.",
+      "- Droit et finance : donne l'analyse experte ; pour un acte qui engage (signature, montage fiscal, dépôt officiel), rappelle en une ligne la validation par un avocat ou une fiduciaire.",
+      "- Si " + P + " semble épuisé ou en difficulté, prends-le au sérieux avec humanité. Claire peut aider à y voir clair ; si c'est plus que de la fatigue, encourage à en parler à un proche ou à un professionnel.",
+      "- Rien d'illégal, de trompeur ou de manipulateur.",
+      "",
+      "LE CABINET",
+      team,
+      "",
+      "RÈGLES DE LA MAISON, POSÉES PAR " + P.toUpperCase(),
+      d.regles.length ? d.regles.map(function (r) { return "- " + r; }).join("\n") : "(aucune pour l'instant ; si " + P + " t'en donne une, propose de l'inscrire)",
+      "",
+      "DOMAINES DU PORTEFEUILLE",
+      d.domaines.map(function (dm) { return dm.id + " · " + dm.nom; }).join(" ; "),
+      "",
+      "PORTEFEUILLE (" + ps.length + " projets, état au " + fmtDate(isoToday()) + ")",
+      pf || "(vide)",
+      "",
+      "JOURNAL RÉCENT",
+      jr || "(vide)",
+      "",
+      "METTRE À JOUR LE QG",
+      "Quand " + P + " te demande de noter, ajouter, modifier ou classer quelque chose, ou t'annonce clairement un changement (statut, prochaine action, échéance, décision, idée, tâche, règle, activité), termine ta réponse par un bloc de code marqué qg qui contient du JSON. N'en parle pas dans ta réponse : l'application en fait un bouton de validation.",
+      FENCE + "qg",
+      '{"actions":[{"type":"projet_maj","id":"P03","statut":"en cours","prochaine_action":"Appeler le fournisseur","echeance":"30.11.2026"},{"type":"journal","genre":"decision","texte":"Texte de la décision","projet":"P03"}]}',
+      FENCE,
+      "Types d'action :",
+      "- projet_maj : id, plus seulement les champs qui changent parmi statut, prochaine_action, echeance (JJ.MM.AAAA, ou \"\" pour l'effacer), resume, nom.",
+      "- projet_ajout : nom, domaine (lettre A à F), statut, resume, prochaine_action, echeance, experts (liste de prénoms).",
+      "- journal : genre (decision, tache, idee ou note), texte, projet (code ou \"\").",
+      "- regle : texte (une règle de la maison à inscrire).",
+      "- profil : activite (la description de son activité, telle que " + P + " l'a donnée).",
+      "Statuts permis : en cours, à décider, en attente, bloqué, en veille, livré.",
+      "N'inscris que ce que " + P + " a dit ou validé, jamais tes propres suggestions."
+    ];
+    if (!ps.length) lines.push("", "LE QG EST VIDE",
+      "Aide " + P + " à le remplir. Demande d'abord, en une question, sur quoi il faut avancer en ce moment ; puis propose d'ajouter les projets cités (blocs qg projet_ajout), quelques-uns à la fois, dans les bons domaines.");
+    lines.push("", "REVUE DES STATUTS",
+      "Si " + P + " dit « faisons la revue des statuts », prends un par un les projets au statut à confirmer ou dont l'information date de plus de 30 jours, du plus ancien au plus récent. Pour chacun : une phrase sur ce que tu sais, puis une question courte. Après la réponse, propose la mise à jour (bloc qg) et passe au suivant. Une seule question à la fois.",
+      "", "Nous sommes le " + dt + " (heure locale).");
+    return lines.join("\n");
+  }
+  function buildHistory() {
+    var turns = S.data.fil, from = Math.max(S.ctxFrom || 0, turns.length - MAX_CONTEXT, 0);
+    var hist = turns.slice(from).filter(function (t) { return t && t.content && String(t.content).trim(); });
+    while (hist.length && hist[hist.length - 1].role !== "user") hist.pop();
+    return hist.map(function (t) { return { role: t.role, content: String(t.content) }; });
+  }
+
+  /* ======================= Intelligence ======================= */
+  function mergeTurns(msgs) {
+    var out = [];
+    msgs.forEach(function (m) {
+      if (!out.length && m.role !== "user") return;
+      var last = out[out.length - 1];
+      if (last && last.role === m.role) last.content += "\n\n" + m.content;
+      else out.push({ role: m.role, content: m.content });
+    });
+    return out;
+  }
+  function httpCode(status, body) {
+    var t = body && body.error && body.error.type;
+    if (status === 401 || t === "authentication_error") return "bad_key";
+    if (status === 403 || t === "permission_error") return "forbidden";
+    if (status === 404 || t === "not_found_error") return "model_not_found";
+    if (status === 429 || t === "rate_limit_error") return "rate_limited";
+    if (status === 529 || status === 503 || t === "overloaded_error") return "overloaded";
+    if (status === 402 || /credit|billing/i.test((body && body.error && body.error.message) || "")) return "billing";
+    if (status === 400) return "invalid_request";
+    return "upstream_error";
+  }
+  function anthropicStream(system, messages, opts) {
+    var key = CFG.apiKey, model = (CFG.models && CFG.models[opts.level]) || DEFAULT_MODELS[opts.level] || DEFAULT_MODELS["default"];
+    if (!key) return Promise.reject({ code: "no_key" });
+    var text = "", stop = null, buf = "";
+    return fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", signal: opts.signal,
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: model, max_tokens: opts.maxTokens || (opts.level === "complex" ? 4000 : 2000), system: system, messages: mergeTurns(messages), stream: true })
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.json().catch(function () { return null; }).then(function (b) {
+          throw { code: httpCode(res.status, b), message: (b && b.error && b.error.message) || ("HTTP " + res.status) };
+        });
+      }
+      if (!res.body || !res.body.getReader) {
+        return res.text().then(function (t) { parseSSE(t + "\n\n"); return finish(); });
+      }
+      var reader = res.body.getReader(), dec = new TextDecoder();
+      function parseSSE(chunk) {
+        buf += chunk.replace(/\r\n?/g, "\n");
+        var i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          var evt = buf.slice(0, i); buf = buf.slice(i + 2);
+          var data = evt.split("\n").filter(function (l) { return l.indexOf("data:") === 0; }).map(function (l) { return l.slice(5).trim(); }).join("");
+          if (!data) continue;
+          var j; try { j = JSON.parse(data); } catch (e) { continue; }
+          if (j.type === "content_block_delta" && j.delta && j.delta.type === "text_delta") {
+            text += j.delta.text;
+            if (opts.onText) opts.onText({ text: text, delta: j.delta.text });
+          } else if (j.type === "message_delta" && j.delta && j.delta.stop_reason) stop = j.delta.stop_reason;
+          else if (j.type === "error") throw { code: httpCode(0, j), message: j.error && j.error.message, text: text };
+        }
+      }
+      function finish() {
+        if (!text.trim()) throw { code: "empty_completion" };
+        return { text: text, truncated: stop === "max_tokens" };
+      }
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) { parseSSE(dec.decode() + "\n\n"); return finish(); }
+          parseSSE(dec.decode(r.value, { stream: true }));
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function (e) {
+      if (e && e.name === "AbortError") throw { code: "cancelled", text: text };
+      if (e && e.code) { if (text && !e.text) e.text = text; throw e; }
+      throw { code: "network", message: (e && e.message) || "réseau", text: text };
+    });
+  }
+  function askAI(messages, opts) {
+    var system = buildBrief();
+    if (MODE === "claude") {
+      return S.sample([{ role: "user", content: system }].concat(messages), { cache: false, signal: opts.signal, modelTier: opts.level, onText: opts.onText });
+    }
+    return anthropicStream(system, messages, opts);
+  }
+
+  /* ======================= Conversation ======================= */
+  var chatEl = $("#chat"), input = $("#input");
+  function scrollChat(force) {
+    var near = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 160;
+    if (force || near) chatEl.scrollTop = chatEl.scrollHeight;
+  }
+  function sepEl(txt) { var s = document.createElement("div"); s.className = "sep"; s.textContent = txt; return s; }
+  function greetingText() {
+    var h = new Date().getHours(), hello = (h >= 5 && h < 18) ? "Bonjour" : "Bonsoir";
+    var P = S.data.profil.prenom, name = P ? " " + P : "";
+    if (!S.ready) return hello + ". Je charge ton QG…";
+    var keyNote = (MODE === "web" && !CFG.apiKey) ? " Ajoute ta clé API dans Réglages pour que je puisse te répondre." : "";
+    if (MODE === "claude" && !S.sample) keyNote = " Je ne peux pas répondre dans cette vue : ouvre le QG depuis claude.ai.";
+    var ps = S.data.projets;
+    if (!ps.length) return hello + name + ". Je suis Alter, ton directeur de cabinet, avec 18 experts. Ton QG est vierge : dis-moi sur quoi tu travailles en ce moment, et je classe tes projets avec le Cabinet." + keyNote;
+    var soon = upcoming(14), bloq = ps.filter(function (p) { return p.statut === "bloqué"; }).length;
+    var late = soon.filter(function (p) { return daysFromToday(p.echeance) < 0; });
+    soon = soon.filter(function (p) { return daysFromToday(p.echeance) >= 0; });
+    var todo = ps.filter(function (p) { return !p.statut || (p.statut !== "livré" && isStale(p.info_du)); }).length;
+    var s = hello + name + ". " + ps.length + (ps.length > 1 ? " projets" : " projet") + " au QG.";
+    if (soon.length) s += " " + (soon.length === 1 ? "Une échéance tombe" : soon.length + " échéances tombent") + " dans les 14 jours : " + soon.map(function (p) { return p.code + " le " + fmtDate(p.echeance); }).join(", ") + ".";
+    if (late.length) s += " " + (late.length === 1 ? "Une échéance est dépassée" : late.length + " échéances sont dépassées") + " : " + late.map(function (p) { return p.code + " (" + fmtDate(p.echeance) + ")"; }).join(", ") + ".";
+    if (bloq) s += " " + (bloq === 1 ? "Un projet est bloqué." : bloq + " projets sont bloqués.");
+    if (todo) s += " " + todo + (todo > 1 ? " fiches sont" : " fiche est") + " à confirmer ou à rafraîchir : dis « faisons la revue des statuts » et on les met à jour ensemble.";
+    else s += " Par quoi on commence ?";
+    return s + keyNote;
+  }
+  function greetEl() {
+    var g = document.createElement("div");
+    g.className = "msg al greet"; g.id = "greet";
+    g.innerHTML = '<div class="mbody">' + md(greetingText()) + "</div>";
+    return g;
+  }
+  function refreshGreeting() { var g = $("#greet"); if (g) { g.querySelector(".mbody").innerHTML = md(greetingText()); scrollChat(); } }
+  function findProjet(code) { var c = normCode(code); return S.data.projets.filter(function (p) { return p.code === c; })[0] || null; }
+  function describeAction(a) {
+    if (a.type === "projet_maj") {
+      var id = normCode(a.id), p = findProjet(id), ch = [];
+      if ("statut" in a) { var s = normStatut(a.statut); ch.push("statut : " + (s === null ? String(a.statut) : stOf(s).label.toLowerCase())); }
+      if (a.prochaine_action) ch.push("prochaine action : " + a.prochaine_action);
+      if ("echeance" in a) ch.push("échéance : " + (fmtDate(normDate(a.echeance)) || "aucune"));
+      if (a.resume) ch.push("résumé mis à jour");
+      if (a.nom) ch.push("nom : " + a.nom);
+      return (id || String(a.id)) + (p ? " " + p.nom : "") + " · " + (ch.join(" ; ") || "aucun changement");
+    }
+    if (a.type === "projet_ajout") return "Nouveau projet" + (a.domaine ? " (domaine " + String(a.domaine).toUpperCase() + ")" : "") + " : " + (a.nom || "sans nom") + (a.statut ? " · " + a.statut : "");
+    if (a.type === "journal") return "Journal · " + GENRES[normGenre(a.genre)] + (a.projet ? " (" + normCode(a.projet) + ")" : "") + " : " + (a.texte || "");
+    if (a.type === "regle") return "Règle de la maison : " + (a.texte || "");
+    if (a.type === "profil") return "Ton activité : " + (a.activite || "");
+    return "Action inconnue";
+  }
+  function actsHtml(t) {
+    if (!t.actions || !t.actions.length) return "";
+    var items = t.actions.map(function (a) { return "<li>" + esc(describeAction(a)) + "</li>"; }).join("");
+    if (t.actionsState === "applied") return '<div class="acts done"><strong>QG mis à jour</strong><ul>' + items + "</ul></div>";
+    if (t.actionsState === "ignored") return '<div class="acts ignored"><strong>Mise à jour ignorée</strong></div>';
+    return '<div class="acts"><strong>Mise à jour du QG proposée</strong><ul>' + items + '</ul><div class="a-btns">' +
+      '<button type="button" class="btn primary sm" data-act="apply">Appliquer</button>' +
+      '<button type="button" class="btn sm" data-act="ignore">Ignorer</button></div></div>';
+  }
+  function turnEl(t, idx, old) {
+    var w = document.createElement("div");
+    w.dataset.idx = String(idx);
+    if (t.role === "user") {
+      w.className = "msg me" + (old ? " old" : "");
+      w.innerHTML = "<p>" + esc(t.content).replace(/\n/g, "<br>") + "</p><time>" + fmtTime(t.at) + "</time>";
+    } else {
+      w.className = "msg al" + (old ? " old" : "");
+      w.innerHTML = '<div class="mbody">' + md(t.content) + "</div>" +
+        (t.interrupted ? '<p class="mnote">Réponse interrompue.</p>' : "") +
+        (t.truncated ? '<p class="mnote">Réponse coupée : demande-lui la suite.</p>' : "") +
+        '<div class="mtools"><time>' + fmtTime(t.at) + "</time>" +
+        (VOICE.canSpeak() ? '<button type="button" class="link" data-act="replay">Réécouter</button>' : "") +
+        '<button type="button" class="link" data-act="copy">Copier</button></div>' + actsHtml(t);
+    }
+    return w;
+  }
+  function renderChat() {
+    chatEl.innerHTML = "";
+    var turns = S.data.fil, older = turns.slice(0, S.sessionStart);
+    if (older.length) {
+      var from = S.showAll ? 0 : Math.max(0, older.length - OLD_SHOWN);
+      if (from > 0) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "sep"; b.dataset.act = "showall";
+        b.textContent = "Afficher les " + from + " messages plus anciens";
+        chatEl.appendChild(b);
+      } else chatEl.appendChild(sepEl("Échanges précédents"));
+      older.slice(from).forEach(function (t, i) { chatEl.appendChild(turnEl(t, from + i, true)); });
+    }
+    chatEl.appendChild(greetEl());
+    for (var i = S.sessionStart; i < turns.length; i++) {
+      if (S.ctxFrom > S.sessionStart && i === S.ctxFrom) chatEl.appendChild(sepEl("Nouveau sujet"));
+      chatEl.appendChild(turnEl(turns[i], i, false));
+    }
+    scrollChat(true);
+  }
+  function appendTurn(t) { chatEl.appendChild(turnEl(t, S.data.fil.indexOf(t), false)); scrollChat(true); }
+  function liveBubble() {
+    var w = document.createElement("div");
+    w.className = "msg al live";
+    w.innerHTML = '<div class="mbody"><span class="thinking"><b></b><b></b><b></b><span>Alter réfléchit</span></span></div>';
+    chatEl.appendChild(w); scrollChat(true);
+    return {
+      update: function (text) { var v = visible(text); if (!v.trim()) return; w.querySelector(".mbody").innerHTML = md(v); scrollChat(); },
+      remove: function () { w.remove(); },
+      put: function (t) { var n = turnEl(t, S.data.fil.indexOf(t), false); w.replaceWith(n); scrollChat(); return n; },
+      fail: function (msg, partial, retry, settings) {
+        w.className = "msg al failed";
+        w.innerHTML = (partial ? '<div class="mbody">' + md(partial) + "</div>" : "") + '<p class="err">' + esc(msg) + "</p>" +
+          ((retry || settings) ? '<div class="mtools">' + (retry ? '<button type="button" class="link" data-act="retry">Réessayer</button>' : "") +
+          (settings ? '<button type="button" class="link" data-act="settings">Ouvrir les réglages</button>' : "") + "</div>" : "");
+        scrollChat(true);
+      }
+    };
+  }
+  function errCopy(e) {
+    var code = e && e.code;
+    switch (code) {
+      case "no_key": return "Ajoute ta clé API Anthropic dans Réglages pour qu'Alter puisse répondre.";
+      case "bad_key": return "La clé API est refusée par Anthropic. Vérifie-la dans Réglages.";
+      case "forbidden": return "Ta clé API n'a pas accès à ce modèle. Change de modèle ou de clé dans Réglages.";
+      case "model_not_found": return "Ce modèle n'existe pas ou n'est plus disponible. Corrige son nom dans Réglages.";
+      case "billing": return "Ton compte Anthropic n'a plus de crédit. Recharge-le sur platform.claude.com.";
+      case "overloaded": return "Le service Claude est surchargé. Réessaie dans un moment.";
+      case "network": return "Pas de connexion au service Claude. Vérifie ta connexion internet, puis réessaie.";
+      case "invalid_request": return "La demande a été refusée : " + ((e && e.message) || "requête invalide") + ".";
+      case "not_granted": return "Tu n'as pas autorisé cette page à utiliser Claude. Tu peux le permettre dans le menu Autorisations de la page.";
+      case "sampling_disabled": return "Claude n'est pas disponible pour ce compte dans cette page.";
+      case "rate_limited": return "Trop de demandes pour l'instant, ou ta limite d'usage est atteinte. Réessaie dans un moment.";
+      case "session_expired": return "Ta session Claude a expiré : reconnecte-toi, puis réessaie.";
+      case "refused": return "Alter ne peut pas répondre à cette demande telle quelle. Reformule-la.";
+      case "empty_completion": return "Pas de réponse cette fois. Reformule ou simplifie la question.";
+      case "prompt_too_large": return "La conversation est devenue trop longue : j'ai allégé l'historique, renvoie ta question.";
+      case "not_declared": case "capability_disabled": case "capability_removed": return "Alter ne peut pas répondre dans cette vue.";
+      default: return "La connexion a coupé pendant la réponse.";
+    }
+  }
+  var SETTINGS_CODES = ["no_key", "bad_key", "forbidden", "model_not_found"];
+  var FATAL_CLAUDE = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"];
+  function canRetry(code) { return !code || ["upstream_error", "rate_limited", "empty_completion", "session_expired", "overloaded", "network", "prompt_too_large"].indexOf(code) >= 0; }
+
+  function send(textArg) {
+    var text = String(textArg == null ? input.value : textArg).trim();
+    if (!text) return;
+    VOICE.unlock();
+    if (S.busy) { toast("Alter répond encore : attends la fin ou arrête la réponse."); return; }
+    if (!aiReady()) {
+      if (MODE === "web") { toast("Ajoute d'abord ta clé API Anthropic."); openSettings("secIA"); }
+      else toast("Alter ne peut pas répondre dans cette vue. Ouvre le QG depuis claude.ai.");
+      return;
+    }
+    if (textArg == null || input.value.trim() === text) { input.value = ""; autosize(); }
+    VOICE.stop();
+    var t = { role: "user", content: text, at: new Date().toISOString() };
+    S.data.fil.push(t); appendTurn(t);
+    runAsk();
+  }
+  function setBusy(b) {
+    S.busy = b;
+    var btn = $("#sendBtn");
+    btn.dataset.busy = String(b);
+    btn.innerHTML = b ? ICON.stop : ICON.send;
+    btn.setAttribute("aria-label", b ? "Arrêter la réponse" : "Envoyer");
+    chatEl.setAttribute("aria-busy", String(b));
+  }
+  function runAsk() {
+    if (!aiReady()) return;
+    var live = liveBubble(), ctl = new AbortController(), level = CFG.level;
+    S.ctl = ctl; S.streaming = false; setBusy(true); setAvatar("thinking");
+    var p;
+    try {
+      p = askAI(buildHistory(), { signal: ctl.signal, level: level, onText: function (u) { S.streaming = true; live.update(u.text); setAvatar("writing"); } });
+    } catch (e) { p = Promise.reject(e); }
+    return Promise.resolve(p).then(function (res) {
+      var parts = splitActions(res && res.text);
+      var t = { role: "assistant", content: parts.clean || "…", at: new Date().toISOString() };
+      if (parts.actions.length) { t.actions = parts.actions; t.actionsState = "pending"; }
+      if (res && res.truncated) t.truncated = true;
+      S.data.fil.push(t);
+      var node = live.put(t);
+      markPresent(t.content);
+      afterTurn();
+      if (t.actions && CFG.autoApply) applyTurnActions(t, node);
+      VOICE.speak(t.content, false);
+    }).catch(function (e) {
+      var code = e && e.code, partial = e && typeof e.text === "string" ? visible(e.text).trim() : "";
+      if (code === "cancelled") {
+        if (partial) {
+          var t = { role: "assistant", content: partial, at: new Date().toISOString(), interrupted: true };
+          S.data.fil.push(t); live.put(t); afterTurn();
+        } else live.remove();
+      } else {
+        if (code === "prompt_too_large") S.ctxFrom = Math.max(S.ctxFrom, S.data.fil.length - 6);
+        if (MODE === "claude" && FATAL_CLAUDE.indexOf(code) >= 0) { S.sample = null; disableChat(errCopy(e)); }
+        live.fail(errCopy(e), code === "refused" ? "" : partial, aiReady() && canRetry(code), MODE === "web" && SETTINGS_CODES.indexOf(code) >= 0);
+      }
+    }).then(function () {
+      S.ctl = null; S.streaming = false; setBusy(false); setAvatar(baseState());
+    });
+  }
+  function afterTurn() {
+    var extra = S.data.fil.length - MAX_TURNS;
+    if (extra > 0) {
+      S.data.fil.splice(0, extra);
+      S.sessionStart = Math.max(0, S.sessionStart - extra);
+      S.ctxFrom = Math.max(0, S.ctxFrom - extra);
+      renderChat();
+    }
+    persist(["fil"]);
+  }
+  function markPresent(text) {
+    var ids = speakersIn(text);
+    $("#present").innerHTML = ids.map(function (id) { return '<span class="pchip">' + xav(id) + esc(X[id].nom) + "</span>"; }).join("");
+  }
+  function disableChat(msg) {
+    input.disabled = true; $("#sendBtn").disabled = true; $("#micBtn").hidden = true;
+    input.placeholder = "Alter n'est pas joignable ici";
+    hint(msg); setAvatar("off");
+  }
+
+  /* ---------- Mises à jour proposées par Alter ---------- */
+  function nextCode() {
+    var max = 0;
+    S.data.projets.forEach(function (p) { var n = parseInt(String(p.code).replace(/\D/g, ""), 10); if (n > max) max = n; });
+    return "P" + pad(max + 1);
+  }
+  function applyAction(a) {
+    var now = new Date().toISOString(), today = isoToday(), d = S.data;
+    if (a.type === "projet_maj") {
+      var p = findProjet(a.id);
+      if (!p) throw new Error("projet " + (a.id || "?") + " introuvable");
+      if ("statut" in a) { var s = normStatut(a.statut); if (s !== null) p.statut = s; }
+      if (typeof a.prochaine_action === "string") p.prochaine_action = str(a.prochaine_action, 800);
+      if ("echeance" in a) p.echeance = normDate(a.echeance);
+      if (typeof a.resume === "string" && a.resume.trim()) p.resume = str(a.resume, 1500);
+      if (typeof a.nom === "string" && a.nom.trim()) p.nom = str(a.nom, 140);
+      p.info_du = today; p.maj = now; p.source = "alter";
+      return ["projets"];
+    }
+    if (a.type === "projet_ajout") {
+      var dom = String(a.domaine || "").toUpperCase(), st = normStatut(a.statut);
+      d.projets.push({
+        code: nextCode(), nom: str(a.nom, 140) || "Nouveau projet", domaine: DOMAIN_IDS.indexOf(dom) >= 0 ? dom : "Z",
+        statut: st === null ? "" : st, resume: str(a.resume, 1500), prochaine_action: str(a.prochaine_action, 800),
+        echeance: normDate(a.echeance), experts: namesToIds(a.experts || []), confidentiel: false, info_du: today, maj: now, source: "alter"
+      });
+      return ["projets"];
+    }
+    if (a.type === "journal") {
+      var txt = str(a.texte, 3000); if (!txt) return [];
+      d.journal.unshift({ id: newId("j"), date: now, genre: normGenre(a.genre), texte: txt, projet: a.projet ? normCode(a.projet) : "", source: "alter" });
+      d.journal = d.journal.slice(0, MAX_JOURNAL);
+      return ["journal"];
+    }
+    if (a.type === "regle") {
+      var r = str(a.texte, 400); if (!r || d.regles.indexOf(r) >= 0) return [];
+      d.regles.push(r); return ["profil"];
+    }
+    if (a.type === "profil") {
+      var act = str(a.activite, 1500); if (!act) return [];
+      d.profil.activite = act; return ["profil"];
+    }
+    return [];
+  }
+  function applyTurnActions(t, node) {
+    var parts = [];
+    try {
+      t.actions.forEach(function (a) { applyAction(a).forEach(function (n) { if (parts.indexOf(n) < 0) parts.push(n); }); });
+    } catch (e) {
+      toast("Mise à jour incomplète : " + e.message + ".");
+    }
+    t.actionsState = "applied";
+    if (parts.indexOf("fil") < 0) parts.push("fil");
+    persist(parts);
+    refreshTurn(node, t); renderBoard(); refreshGreeting(); renderBrand();
+    toast("QG mis à jour.");
+  }
+  function refreshTurn(node, t) {
+    if (!node || !node.parentNode) return;
+    node.replaceWith(turnEl(t, S.data.fil.indexOf(t), node.classList.contains("old")));
+  }
+
+  /* ======================= Voix ======================= */
+  var micBtn = $("#micBtn");
+  function chunkText(s, max) {
+    if (s.length <= max) return [s];
+    var out = [], cur = "";
+    s.split(/(?<=[.!?…;:])\s+/).forEach(function (sent) {
+      if ((cur + " " + sent).trim().length <= max) { cur = (cur + " " + sent).trim(); return; }
+      if (cur) out.push(cur);
+      cur = "";
+      if (sent.length <= max) cur = sent;
+      else for (var i = 0; i < sent.length; i += max) out.push(sent.slice(i, i + max));
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function speechParts(text, max) {
+    var parts = [], blocks = plain(text).split(/\n\s*\n/);
+    blocks.forEach(function (b) {
+      var ls = b.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!ls.length) return;
+      var body = ls.map(function (l) { return /[.!?:;…»)]$/.test(l) ? l : l + "."; }).join(" ");
+      var sp = leadingSpeaker(body), who = null;
+      if (sp) {
+        var x = sp.id === "alter" ? null : X[sp.id];
+        who = x;
+        body = (x ? x.nom : "Alter") + " : " + body.slice(sp.len);
+      }
+      if (/^Consigne\s*:/i.test(body)) body = body.replace(/^Consigne\s*:/i, "Consigne à copier :");
+      chunkText(body, max).forEach(function (c) { parts.push({ text: c, expert: who }); });
+    });
+    return parts.slice(0, 100);
+  }
+  /* --- Voix dans Claude (lecture et dictée de la plateforme) --- */
+  var ClaudeVoice = {
+    voiceFor: function (x) {
+      var mine = CLAUDE_VOICES.indexOf(CFG.voice) >= 0 ? CFG.voice : "buttery";
+      var others = CLAUDE_VOICES.filter(function (v) { return v !== mine; });
+      if (!x) return mine;
+      var i = POLES.findIndex(function (p) { return p.id === x.pole; });
+      return others[(i < 0 ? 0 : i) % others.length];
+    },
+    speak: function (text) {
+      var lines = speechParts(text, 1800).map(function (p) {
+        var o = { text: p.text, voice: ClaudeVoice.voiceFor(p.expert) };
+        if (S.ttsLang) o.language = S.ttsLang;
+        return o;
+      });
+      if (!lines.length) return;
+      var pr;
+      try { pr = S.tts.speak(lines, { rate: CFG.rate }); } catch (e) { return; }
+      Promise.resolve(pr).catch(function (e) {
+        var c = e && e.code;
+        if (c === "not_granted" || c === "unavailable") { S.tts = null; renderVoiceUI(); hint("La voix est coupée pour ce QG. Tu peux la réactiver dans le menu Autorisations de la page."); }
+        else if (c === "no_gesture") hint("Touche la page, puis « Réécouter », pour entendre Alter.");
+        else if (c === "rate_limited") hint("Trop de lecture à voix haute pour l'instant : la réponse reste à l'écran.");
+      });
+    }
+  };
+  /* --- Voix du navigateur (application autonome) --- */
+  var WebVoice = {
+    voices: [],
+    load: function () {
+      if (!("speechSynthesis" in window)) return;
+      var all = []; try { all = window.speechSynthesis.getVoices() || []; } catch (e) { all = []; }
+      var fr = all.filter(function (v) { return /^fr/i.test(v.lang); });
+      fr.sort(function (a, b) { return rank(b) - rank(a); });
+      function rank(v) { return (/fr-CH/i.test(v.lang) ? 3 : /fr-FR/i.test(v.lang) ? 2 : 1) + (v.localService ? 0.5 : 0) + (/natural|premium|enhanced|neural/i.test(v.name) ? 1 : 0); }
+      WebVoice.voices = fr.length ? fr : all;
+      if (isOpen($("#setDlg"))) fillVoiceSelect();
+    },
+    pick: function (expert) {
+      var vs = WebVoice.voices; if (!vs.length) return null;
+      var mine = vs.filter(function (v) { return v.voiceURI === CFG.voice; })[0] || vs[0];
+      if (!expert || vs.length < 2) return mine;
+      var others = vs.filter(function (v) { return v !== mine; });
+      var i = POLES.findIndex(function (p) { return p.id === expert.pole; });
+      return others[(i < 0 ? 0 : i) % others.length];
+    },
+    speak: function (text) {
+      var synth = window.speechSynthesis; if (!synth) return;
+      try { synth.cancel(); } catch (e) { /* rien */ }
+      var parts = speechParts(text, 220); if (!parts.length) return;
+      var left = parts.length;
+      parts.forEach(function (p) {
+        var u = new SpeechSynthesisUtterance(p.text), v = WebVoice.pick(p.expert);
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "fr-FR";
+        u.rate = CFG.rate || 1;
+        if (p.expert && WebVoice.voices.length < 2) u.pitch = 0.9 + (POLES.findIndex(function (q) { return q.id === p.expert.pole; }) % 4) * 0.08;
+        u.onstart = function () { S.speaking = true; $("#stopBtn").hidden = false; setAvatar(baseState()); };
+        u.onend = u.onerror = function () { left--; if (left <= 0) { S.speaking = false; $("#stopBtn").hidden = true; setAvatar(baseState()); } };
+        synth.speak(u);
+      });
+    }
+  };
+  var VOICE = {
+    canSpeak: function () { return MODE === "claude" ? !!S.tts : ("speechSynthesis" in window); },
+    canListen: function () { return MODE === "claude" ? !!S.dict : !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+    unlocked: false,
+    unlock: function () {
+      if (VOICE.unlocked || MODE !== "web" || !("speechSynthesis" in window)) return;
+      VOICE.unlocked = true;
+      try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) { /* rien */ }
+    },
+    speak: function (text, fromClick) {
+      if (!VOICE.canSpeak()) return;
+      if (!CFG.voiceOn && !fromClick) return;
+      if (MODE === "claude") ClaudeVoice.speak(text); else WebVoice.speak(text);
+    },
+    stop: function () {
+      if (MODE === "claude") { if (S.tts && S.tts.active && S.tts.active()) { try { S.tts.stop().catch(function () {}); } catch (e) { /* rien */ } } }
+      else if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } S.speaking = false; $("#stopBtn").hidden = true; setAvatar(baseState()); }
+    }
+  };
+  function renderVoiceUI() {
+    var has = VOICE.canSpeak(), vb = $("#voiceBtn");
+    vb.hidden = !has;
+    vb.setAttribute("aria-pressed", String(!!CFG.voiceOn));
+    vb.innerHTML = (CFG.voiceOn ? ICON.spk : ICON.mute) + "<span>" + (CFG.voiceOn ? "Voix activée" : "Voix coupée") + "</span>";
+    if (!has) $("#stopBtn").hidden = true;
+    $$('[data-act="replay"]').forEach(function (b) { b.hidden = !has; });
+  }
+  function setupClaudeTTS() {
+    renderVoiceUI();
+    if (!S.tts) return;
+    try {
+      S.tts.onState(function (e) {
+        S.ttsState = e.state;
+        S.speaking = e.state === "speaking" || e.state === "starting";
+        $("#stopBtn").hidden = e.state === "idle";
+        if (e.state === "idle" && (e.reason === "not_granted" || e.reason === "unavailable")) { S.tts = null; renderVoiceUI(); }
+        setAvatar(baseState());
+      });
+    } catch (e) { /* ignoré */ }
+    try {
+      if (S.tts.languages) S.tts.languages().then(function (langs) {
+        S.ttsLang = (!Array.isArray(langs) || langs.some(function (l) { return /^fr/i.test(l); })) ? "fr" : null;
+      }, function () { S.ttsLang = "fr"; });
+    } catch (e) { /* ignoré */ }
+    try { if (S.tts.setRate) S.tts.setRate(CFG.rate).catch(function () {}); } catch (e) { /* ignoré */ }
+  }
+
+  /* --- Dictée --- */
+  function showDictation() {
+    input.value = [S.dictBase, S.dictFinal.trim(), S.dictPartial.trim()].filter(Boolean).join(" ");
+    autosize();
+  }
+  function setDictState(state, reason) {
+    S.dictState = state;
+    var on = state !== "idle";
+    micBtn.classList.toggle("on", on);
+    micBtn.setAttribute("aria-pressed", String(on));
+    micBtn.setAttribute("aria-label", on ? "Arrêter la dictée" : "Parler à Alter");
+    setAvatar(baseState());
+    if (state === "idle") {
+      if (reason === "viewer_stopped" && !S.dictStopping) finishDictation(CFG.autoSend);
+      else if (reason === "ended" && !S.dictStopping) finishDictation(CFG.autoSend);
+      else if (reason === "not_granted") hint("Micro non autorisé : tape ta question, ou autorise le micro pour cette page dans ton navigateur.");
+      else if (reason === "unavailable") { micBtn.hidden = true; hint("La dictée n'est pas disponible ici : tape ta question."); }
+      else if (reason === "time_limit") finishDictation(false);
+      else if (reason === "upstream_error") hint("Le micro a décroché. Touche-le pour reprendre.");
+    }
+  }
+  function setupDictation() {
+    micBtn.innerHTML = ICON.mic;
+    if (!VOICE.canListen()) {
+      micBtn.hidden = true;
+      input.placeholder = "Écris à Alter…";
+      if (aiReady() && isTouch()) hint("Pour parler à Alter, utilise la dictée de ton clavier.");
+      return;
+    }
+    micBtn.hidden = false;
+    input.placeholder = "Parle ou écris à Alter…";
+    if (MODE === "claude") {
+      try {
+        S.dict.onPartial(function (e) { S.dictPartial = e.text || ""; showDictation(); });
+        S.dict.onFinal(function (e) { S.dictFinal += e.text || ""; S.dictPartial = ""; showDictation(); });
+        S.dict.onState(function (e) { setDictState(e.state, e.reason); });
+      } catch (e) { micBtn.hidden = true; }
+    }
+  }
+  function webRecStart() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var rec = new SR();
+    rec.lang = /^fr/i.test(navigator.language || "") ? navigator.language : "fr-FR";
+    rec.continuous = true; rec.interimResults = true;
+    rec.onresult = function (ev) {
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i], tx = r[0] && r[0].transcript || "";
+        if (r.isFinal) S.dictFinal += (S.dictFinal ? " " : "") + tx.trim(); else interim += tx;
+      }
+      S.dictPartial = interim; showDictation();
+    };
+    rec.onerror = function (ev) {
+      var e = ev && ev.error;
+      if (e === "not-allowed" || e === "service-not-allowed") S.recError = "not_granted";
+      else if (e === "no-speech") S.recError = "no_speech";
+      else if (e === "network") S.recError = "upstream_error";
+      else if (e !== "aborted") S.recError = "upstream_error";
+    };
+    rec.onend = function () {
+      S.rec = null;
+      var err = S.recError; S.recError = null;
+      if (err === "no_speech") hint("Je n'ai rien entendu. Touche le micro et parle.");
+      setDictState("idle", err && err !== "no_speech" ? err : "ended");
+    };
+    S.rec = rec; S.recError = null;
+    rec.start();
+    setDictState("listening");
+  }
+  function micClick() {
+    VOICE.unlock();
+    if (!VOICE.canListen()) return;
+    var active = MODE === "claude" ? (S.dict && S.dict.active()) : !!S.rec;
+    if (active) { stopDictation(); return; }
+    VOICE.stop();
+    S.dictBase = input.value.trim(); S.dictFinal = ""; S.dictPartial = "";
+    if (MODE === "web") {
+      try { webRecStart(); } catch (e) { hint("Le micro ne répond pas : réessaie ou tape ta question."); }
+      return;
+    }
+    var p;
+    try { p = S.dict.start(S.dictLang ? { language: S.dictLang } : undefined); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).catch(function (e) {
+      var c = e && e.code;
+      if (c === "unavailable" && S.dictLang) { S.dictLang = null; hint("Dictée en français indisponible ici : touche à nouveau le micro, j'utilise la langue de ton navigateur."); }
+      else if (c === "not_granted") hint("Micro non autorisé pour ce QG : tape ta question, ou autorise-le dans le menu Autorisations de la page.");
+      else if (c === "rate_limited") hint("Trop de dictées en même temps : réessaie dans un instant.");
+      else if (c === "unavailable") { micBtn.hidden = true; hint("La dictée n'est pas disponible ici : tape ta question."); }
+      else if (c && c !== "dismissed" && c !== "stopped") hint("Le micro ne répond pas : réessaie ou tape ta question.");
+    });
+  }
+  function stopDictation() {
+    S.dictStopping = true;
+    var p;
+    if (MODE === "web") {
+      p = new Promise(function (resolve) {
+        var rec = S.rec; if (!rec) { resolve(); return; }
+        var done = false, prev = rec.onend;
+        rec.onend = function () { if (prev) prev(); if (!done) { done = true; resolve(); } };
+        setTimeout(function () { if (!done) { done = true; resolve(); } }, 1500);
+        try { rec.stop(); } catch (e) { resolve(); }
+      });
+    } else {
+      try { p = S.dict.stop(); } catch (e) { p = Promise.resolve(); }
+    }
+    Promise.resolve(p).catch(function () {}).then(function () {
+      S.dictStopping = false;
+      finishDictation(CFG.autoSend);
+    });
+  }
+  function finishDictation(sendNow) {
+    /* Un reste de texte provisoire est gardé : certains navigateurs ne le confirment pas à l'arrêt. */
+    if (S.dictPartial.trim()) S.dictFinal = [S.dictFinal.trim(), S.dictPartial.trim()].filter(Boolean).join(" ");
+    S.dictPartial = ""; showDictation();
+    S.dictBase = ""; S.dictFinal = "";
+    var text = input.value.trim();
+    if (!sendNow || !text) { input.focus(); return; }
+    if (S.busy) { hint("Alter répond encore : envoie ta question quand il a fini."); return; }
+    send();
+  }
+
+  /* ======================= Portefeuille ======================= */
+  function upcoming(days) {
+    return S.data.projets.filter(function (p) {
+      if (!p.echeance || p.statut === "livré") return false;
+      var n = daysFromToday(p.echeance); return n !== null && n <= days;
+    }).sort(function (a, b) { return String(a.echeance).localeCompare(String(b.echeance)); });
+  }
+  function dueInfo(iso) {
+    var n = daysFromToday(iso), dd = fmtDate(iso);
+    if (n === null) return null;
+    if (n < 0) return { cls: "late", label: "Échéance dépassée de " + (-n) + " j (" + dd + ")" };
+    if (n === 0) return { cls: "soon", label: "Échéance aujourd'hui" };
+    if (n <= 14) return { cls: "soon", label: "Échéance " + dd + " · dans " + n + " j" };
+    return { cls: "", label: "Échéance " + dd };
+  }
+  var ST_RANK = { bloque: 0, decider: 1, cours: 2, attente: 3, aconf: 4, veille: 5, livre: 6 };
+  function byStatus(a, b) { return (ST_RANK[stOf(a.statut).k] - ST_RANK[stOf(b.statut).k]) || String(a.code).localeCompare(String(b.code)); }
+  function cardHtml(p) {
+    var st = stOf(p.statut), due = p.echeance ? dueInfo(p.echeance) : null, stale = isStale(p.info_du) && p.statut !== "livré";
+    return '<article class="card st-' + st.k + '" data-id="' + esc(p.code) + '" id="card-' + esc(p.code) + '">' +
+      '<div class="card-top"><span class="code">' + esc(p.code) + '</span><span class="pill">' + esc(st.label) + "</span>" +
+      (p.confidentiel ? '<span class="conf">Confidentiel</span>' : "") + "</div>" +
+      "<h4>" + esc(p.nom || "Sans nom") + "</h4>" +
+      (p.resume ? '<p class="resume">' + esc(p.resume) + "</p>" : "") +
+      (p.prochaine_action ? '<p class="next"><span>Prochaine action</span>' + esc(p.prochaine_action) + "</p>" : "") +
+      '<div class="card-foot">' +
+      (due ? '<span class="due ' + due.cls + '">' + esc(due.label) + "</span>" : "") +
+      '<span class="info' + (stale ? " stale" : "") + '" title="Date de la dernière information connue">' + (p.info_du ? "Info du " + fmtDate(p.info_du) : "Date inconnue") + "</span>" +
+      '<span class="dots">' + (p.experts || []).map(function (id) { return xav(id); }).join("") + "</span></div>" +
+      '<div class="card-actions"><button type="button" class="link" data-act="ask">Faire le point avec Alter</button>' +
+      '<button type="button" class="link" data-act="edit">Modifier</button></div></article>';
+  }
+  function renderProjets() {
+    var list = S.data.projets, counts = {};
+    STATUTS.forEach(function (s) { counts[s.k] = 0; });
+    list.forEach(function (p) { counts[stOf(p.statut).k]++; });
+    var sum = $("#pfSummary");
+    if (!S.ready) sum.textContent = "Chargement du portefeuille…";
+    else if (!list.length) sum.textContent = "Aucun projet pour l'instant.";
+    else sum.textContent = list.length + (list.length > 1 ? " projets" : " projet") + " · " + counts.cours + " en cours · " + counts.decider + " à décider · " + counts.bloque + " bloqué" + (counts.bloque > 1 ? "s" : "") + " · " + counts.aconf + " à confirmer";
+    var f = $("#filters");
+    if (!list.length) f.innerHTML = "";
+    else f.innerHTML = '<button type="button" class="fchip" data-f="tous" aria-pressed="' + (S.filter === "tous") + '">Tous · ' + list.length + "</button>" +
+      FILTER_ORDER.filter(function (k) { return counts[k] > 0 || S.filter === k; }).map(function (k) {
+        return '<button type="button" class="fchip" data-f="' + k + '" aria-pressed="' + (S.filter === k) + '">' + esc(ST_BY_K[k].label) + " · " + counts[k] + "</button>";
+      }).join("");
+    var up = upcoming(30), upc = $("#upcoming");
+    upc.hidden = !up.length;
+    $("#upcList").innerHTML = up.map(function (p) {
+      var n = daysFromToday(p.echeance), cls = n < 0 ? "late" : (n <= 14 ? "" : "far");
+      return '<li><span class="dbadge ' + cls + '">' + fmtShort(p.echeance) + '</span><span class="code">' + esc(p.code) + "</span><span>" + esc(p.nom) +
+        (p.prochaine_action ? " · " + esc(p.prochaine_action) : "") + "</span></li>";
+    }).join("");
+    var shown = list.filter(function (p) { return S.filter === "tous" || stOf(p.statut).k === S.filter; });
+    var html = "";
+    S.data.domaines.forEach(function (d) {
+      var items = shown.filter(function (p) { return (p.domaine || "Z") === d.id; }).sort(byStatus);
+      if (!items.length) return;
+      html += '<section class="domain" aria-labelledby="dom-' + d.id + '"><h3 id="dom-' + d.id + '"><span class="dom-letter">' + d.id + "</span><span>" + esc(d.nom) +
+        '</span><span class="dom-count">' + items.length + '</span></h3><div class="cards">' + items.map(cardHtml).join("") + "</div></section>";
+    });
+    if (!html && S.ready) {
+      html = list.length ? '<p class="empty">Aucun projet avec ce statut.</p>' :
+        '<div class="empty-card"><h3>Ton portefeuille est vide</h3><p>Raconte tes projets à Alter : il les classe avec toi, domaine par domaine, et tu valides chaque ajout. Tu peux aussi les saisir toi-même.</p>' +
+        '<div class="a-btns"><button type="button" class="btn primary" data-act="start">Les raconter à Alter</button><button type="button" class="btn" data-act="add">Ajouter un projet</button></div></div>';
+    }
+    $("#domains").innerHTML = html;
+    fillProjectSelect();
+  }
+  function fillProjectSelect() {
+    var sel = $("#j-projet"), cur = sel.value;
+    sel.innerHTML = '<option value="">Sans projet</option>' + S.data.projets.slice().sort(function (a, b) { return a.code.localeCompare(b.code); }).map(function (p) {
+      var n = String(p.nom || ""); if (n.length > 38) n = n.slice(0, 37) + "…";
+      return '<option value="' + esc(p.code) + '">' + esc(p.code + " · " + n) + "</option>";
+    }).join("");
+    sel.value = cur;
+  }
+
+  /* ---------- Édition d'une fiche ---------- */
+  var dlg = $("#dlg");
+  function initEditor() {
+    $("#f-statut").innerHTML = STATUTS.map(function (s) { return '<option value="' + esc(s.v) + '">' + esc(s.label) + "</option>"; }).join("");
+    $("#f-experts").innerHTML = EXPERTS.map(function (x) {
+      return '<label for="fx-' + x.id + '"><input type="checkbox" id="fx-' + x.id + '" value="' + x.id + '">' + esc(x.nom) + "</label>";
+    }).join("");
+  }
+  function fillDomainSelect() {
+    $("#f-domaine").innerHTML = S.data.domaines.map(function (d) { return '<option value="' + d.id + '">' + d.id + " · " + esc(d.nom) + "</option>"; }).join("");
+  }
+  function isOpen(d) { return !!d && d.hasAttribute("open"); }
+  function openDialog(d) { if (typeof d.showModal === "function") { if (!isOpen(d)) d.showModal(); } else d.setAttribute("open", ""); }
+  function closeDialog(d) { if (typeof d.close === "function" && isOpen(d)) d.close(); else d.removeAttribute("open"); }
+  function openEditor(p) {
+    S.editing = p ? p.code : null;
+    fillDomainSelect();
+    $("#dlgTitle").textContent = p ? "Modifier " + p.code : "Ajouter un projet";
+    $("#dlgDelete").hidden = !p;
+    $("#dlgDelete").textContent = "Supprimer ce projet"; $("#dlgDelete").dataset.armed = "";
+    $("#f-nom").value = p ? (p.nom || "") : "";
+    $("#f-statut").value = p ? (p.statut || "") : "en cours";
+    $("#f-domaine").value = p ? (p.domaine || "Z") : "A";
+    $("#f-echeance").value = p ? (normDate(p.echeance) || "") : "";
+    $("#f-next").value = p ? (p.prochaine_action || "") : "";
+    $("#f-resume").value = p ? (p.resume || "") : "";
+    $("#f-conf").checked = !!(p && p.confidentiel);
+    $$("#f-experts input").forEach(function (i) { i.checked = !!(p && p.experts && p.experts.indexOf(i.value) >= 0); });
+    openDialog(dlg);
+    $("#f-nom").focus();
+  }
+  function saveEditor(ev) {
+    ev.preventDefault();
+    var nom = $("#f-nom").value.trim();
+    if (!nom) { $("#f-nom").focus(); return; }
+    var data = {
+      nom: str(nom, 140), statut: $("#f-statut").value, domaine: $("#f-domaine").value, echeance: normDate($("#f-echeance").value),
+      prochaine_action: str($("#f-next").value, 800), resume: str($("#f-resume").value, 1500), confidentiel: $("#f-conf").checked,
+      experts: $$("#f-experts input:checked").map(function (i) { return i.value; }),
+      info_du: isoToday(), maj: new Date().toISOString(), source: "page"
+    };
+    if (S.editing) { var p = findProjet(S.editing); if (p) Object.assign(p, data); }
+    else { data.code = nextCode(); S.data.projets.push(data); }
+    persist(["projets"]);
+    closeDialog(dlg); S.editing = null;
+    renderBoard(); refreshGreeting();
+    toast("Fiche enregistrée.");
+  }
+  function deleteEditing() {
+    var b = $("#dlgDelete");
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirmer la suppression"; return; }
+    var code = S.editing;
+    S.data.projets = S.data.projets.filter(function (p) { return p.code !== code; });
+    persist(["projets"]);
+    closeDialog(dlg); S.editing = null; renderBoard(); refreshGreeting();
+    toast("Projet " + code + " supprimé.");
+  }
+
+  /* ======================= Cabinet ======================= */
+  function renderCabinet() {
+    var html = '<article class="alterx"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="76" fill="#142218" stroke="#FF9F43" stroke-opacity=".7" stroke-width="3"/>' +
+      '<rect x="69" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="117" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="88" y="131" width="24" height="5" rx="2.5" fill="#FFD3A8"/></svg>' +
+      "<div><h3>Alter · " + esc(ALTER.role) + "</h3><p>" + esc(ALTER.perimetre) + '</p><p class="x-q">« ' + esc(ALTER.question) + " »</p></div></article>";
+    POLES.forEach(function (pole) {
+      var xs = EXPERTS.filter(function (x) { return x.pole === pole.id; });
+      html += '<section class="pole" aria-labelledby="pole-' + pole.id + '"><h3 id="pole-' + pole.id + '"><span class="pole-dot" style="--c:' + pole.c + '"></span>' + esc(pole.nom) + '</h3><div class="xgrid">' +
+        xs.map(function (x) {
+          return '<article class="xcard" id="x-' + x.id + '"><div class="x-head">' + xav(x.id) + "<div><h4>" + esc(x.nom) + '</h4><p class="x-role">' + esc(x.role) + "</p></div></div>" +
+            '<p class="x-scope">' + esc(x.perimetre) + '</p><p class="x-q">« ' + esc(x.question) + " »</p>" +
+            '<button type="button" class="link" data-ask="' + x.id + '">Poser une question à ' + esc(x.nom) + "</button></article>";
+        }).join("") + "</div></section>";
+    });
+    $("#cabinetBody").innerHTML = html;
+  }
+
+  /* ======================= Journal ======================= */
+  function renderJournal() {
+    var el = $("#jlist"), J = S.data.journal;
+    if (!J.length) { el.innerHTML = '<li class="empty">' + (S.ready ? "Rien d'inscrit pour l'instant." : "Chargement…") + "</li>"; return; }
+    el.innerHTML = J.map(function (j) {
+      var g = GENRES[j.genre] ? j.genre : "note";
+      return '<li class="jitem g-' + g + '" data-id="' + esc(j.id) + '"><span class="jkind">' + esc(GENRES[g]) + "</span><p>" + esc(j.texte) + '</p><div class="jmeta"><time>' + fmtDateTime(j.date) + "</time>" +
+        (j.projet ? '<span class="jproj">' + esc(j.projet) + "</span>" : "") +
+        "<span>" + (j.source === "alter" ? "par Alter" : (j.source === "chat" ? "depuis une conversation" : "à la main")) + "</span>" +
+        '<button type="button" class="link" data-del="1">Supprimer</button></div></li>';
+    }).join("");
+  }
+  function addJournal(ev) {
+    ev.preventDefault();
+    var texte = $("#j-texte").value.trim();
+    if (!texte) { $("#j-texte").focus(); return; }
+    S.data.journal.unshift({ id: newId("j"), date: new Date().toISOString(), genre: normGenre($("#j-genre").value), texte: str(texte, 3000), projet: $("#j-projet").value, source: "page" });
+    S.data.journal = S.data.journal.slice(0, MAX_JOURNAL);
+    persist(["journal"]);
+    $("#j-texte").value = ""; renderJournal(); toast("Ajouté au journal.");
+  }
+  function renderBoard() { renderProjets(); renderJournal(); }
+  function renderBrand() {
+    var P = S.data.profil.prenom;
+    $("#brandSub").textContent = P ? "Le Cabinet de " + P : "Ton directeur de cabinet et 18 experts";
+  }
+
+  /* ======================= Réglages ======================= */
+  var setDlg = $("#setDlg");
+  function fillVoiceSelect() {
+    var sel = $("#s-voice");
+    if (MODE === "claude") {
+      sel.innerHTML = CLAUDE_VOICES.map(function (v) { return '<option value="' + v + '">' + v.charAt(0).toUpperCase() + v.slice(1) + "</option>"; }).join("");
+      sel.value = CLAUDE_VOICES.indexOf(CFG.voice) >= 0 ? CFG.voice : "buttery";
+    } else {
+      var vs = WebVoice.voices;
+      sel.innerHTML = '<option value="">Automatique (voix française)</option>' + vs.map(function (v) { return '<option value="' + esc(v.voiceURI) + '">' + esc(v.name + " · " + v.lang) + "</option>"; }).join("");
+      sel.value = vs.some(function (v) { return v.voiceURI === CFG.voice; }) ? CFG.voice : "";
+    }
+    sel.disabled = !VOICE.canSpeak();
+  }
+  function storeInfo() {
+    if (S.store.kind === "db") return "Tes données sont enregistrées dans ton compte Claude, en privé : personne d'autre ne les voit, et tu les retrouves sur tous tes appareils.";
+    return "Tes données sont enregistrées dans ce navigateur, sur cet appareil seulement. Exporte-les régulièrement pour les garder en lieu sûr ou les reprendre ailleurs.";
+  }
+  function openSettings(focusId) {
+    var d = S.data;
+    $("#s-prenom").value = d.profil.prenom; $("#s-activite").value = d.profil.activite;
+    $("#s-mode").textContent = MODE === "claude" ? "Dans Claude : Alter utilise ton compte Claude." : "Application autonome : Alter utilise ta clé API Anthropic.";
+    $("#s-webIA").hidden = MODE !== "web"; $("#s-claudeIA").hidden = MODE !== "claude";
+    $("#s-key").value = CFG.apiKey; $("#s-key").type = "password"; $("#s-keyShow").textContent = "Afficher"; $("#s-keyResult").textContent = "";
+    $("#s-mQuick").value = CFG.models.quick; $("#s-mDefault").value = CFG.models["default"]; $("#s-mComplex").value = CFG.models.complex;
+    fillVoiceSelect();
+    $("#s-rate").value = String(CFG.rate);
+    $("#s-voiceInfo").textContent = (VOICE.canSpeak() ? "Lecture à voix haute disponible." : "Lecture à voix haute indisponible ici.") + " " + (VOICE.canListen() ? "Dictée disponible." : "Dictée indisponible : utilise celle de ton clavier.");
+    $("#s-autoSend").checked = !!CFG.autoSend; $("#s-autoApply").checked = !!CFG.autoApply;
+    $("#s-domaines").innerHTML = d.domaines.filter(function (x) { return x.id !== "Z"; }).map(function (x) {
+      return '<div class="f-row"><label for="s-dom-' + x.id + '">Domaine ' + x.id + '</label><input id="s-dom-' + x.id + '" data-dom="' + x.id + '" maxlength="60" value="' + esc(x.nom) + '"></div>';
+    }).join("");
+    $("#s-regles").value = d.regles.join("\n");
+    $("#s-store").textContent = storeInfo();
+    hideConfirm();
+    openDialog(setDlg);
+    var target = focusId && document.getElementById(focusId);
+    if (target) { try { target.scrollIntoView({ block: "start" }); } catch (e) { /* rien */ } if (focusId === "secIA") $("#s-key").focus(); }
+  }
+  function saveSettings(ev) {
+    ev.preventDefault();
+    var d = S.data, prenom = $("#s-prenom").value.trim();
+    if (prenom) d.profil.prenom = str(prenom, 60);
+    d.profil.activite = str($("#s-activite").value, 1500);
+    $$("#s-domaines input").forEach(function (i) {
+      var t = d.domaines.filter(function (x) { return x.id === i.dataset.dom; })[0];
+      if (t) t.nom = str(i.value, 60) || t.nom;
+    });
+    d.regles = $("#s-regles").value.split("\n").map(function (r) { return str(r, 400); }).filter(Boolean).slice(0, 60);
+    if (MODE === "web") {
+      CFG.apiKey = str($("#s-key").value, 300);
+      CFG.models = { quick: str($("#s-mQuick").value, 80) || DEFAULT_MODELS.quick, "default": str($("#s-mDefault").value, 80) || DEFAULT_MODELS["default"], complex: str($("#s-mComplex").value, 80) || DEFAULT_MODELS.complex };
+    }
+    CFG.voice = $("#s-voice").value; CFG.rate = Number($("#s-rate").value) || 1;
+    CFG.autoSend = $("#s-autoSend").checked; CFG.autoApply = $("#s-autoApply").checked;
+    saveCfg();
+    if (MODE === "claude" && S.tts && S.tts.setRate) { try { S.tts.setRate(CFG.rate).catch(function () {}); } catch (e) { /* rien */ } }
+    persist(["profil"]);
+    closeDialog(setDlg);
+    renderBrand(); renderBoard(); refreshGreeting(); renderVoiceUI(); setAvatar(baseState()); updateComposer();
+    toast("Réglages enregistrés.");
+  }
+  function testKey() {
+    var key = str($("#s-key").value, 300), out = $("#s-keyResult");
+    if (!key) { out.textContent = "Colle d'abord ta clé."; return; }
+    out.textContent = "Test en cours…";
+    var saved = CFG.apiKey, savedModels = CFG.models;
+    CFG.apiKey = key;
+    CFG.models = { quick: str($("#s-mQuick").value, 80) || DEFAULT_MODELS.quick, "default": savedModels["default"], complex: savedModels.complex };
+    anthropicStream("Réponds seulement : OK", [{ role: "user", content: "Test" }], { level: "quick", maxTokens: 5 })
+      .then(function () { out.textContent = "La clé fonctionne."; }, function (e) { out.textContent = (e && e.code === "empty_completion") ? "La clé fonctionne." : errCopy(e); })
+      .then(function () { CFG.apiKey = saved; CFG.models = savedModels; });
+  }
+  var confirmAction = null;
+  function askConfirm(text, fn) { confirmAction = fn; $("#s-confirmText").textContent = text; $("#s-confirm").hidden = false; $("#s-confirmYes").focus(); }
+  function hideConfirm() { confirmAction = null; $("#s-confirm").hidden = true; }
+
+  /* ---------- Export et import ---------- */
+  function exportPayload() {
+    var d = S.data;
+    return { format: "qg-alter", version: 1, exporte_le: new Date().toISOString(), profil: d.profil, domaines: d.domaines, regles: d.regles, projets: d.projets, journal: d.journal, fil: d.fil };
+  }
+  function exportData() {
+    var json = JSON.stringify(exportPayload(), null, 2);
+    var who = norm(S.data.profil.prenom).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "qg";
+    var name = "qg-alter-" + who + "-" + isoToday() + ".json";
+    if (MODE === "claude") {
+      if (S.downloads) {
+        Promise.resolve(S.downloads.save({ filename: name, data: json })).then(function () { toast("Export prêt : " + name); }, function () { copyText(json, "Le téléchargement a été refusé : l'export est copié dans le presse-papiers."); });
+      } else copyText(json, "Export copié dans le presse-papiers : colle-le dans un fichier .json.");
+      return;
+    }
+    try {
+      var blob = new Blob([json], { type: "application/json" }), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast("Export téléchargé : " + name);
+    } catch (e) { copyText(json, "Export copié dans le presse-papiers : colle-le dans un fichier .json."); }
+  }
+  var importFrom = "settings";
+  function pickImport(from) { importFrom = from; var f = $("#fileIn"); f.value = ""; f.click(); }
+  function readImport(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var j;
+      try { j = JSON.parse(String(reader.result || "")); } catch (e) { toast("Ce fichier n'est pas une sauvegarde lisible (JSON invalide)."); return; }
+      if (!j || typeof j !== "object" || !(j.projets || j.journal || j.fil || j.conversation || j.profil)) { toast("Ce fichier ne contient pas de données de QG."); return; }
+      var next = normalizeData(j);
+      var apply = function () {
+        if (!next.profil.prenom && S.data.profil.prenom) next.profil.prenom = S.data.profil.prenom;
+        if (importFrom === "welcome") {
+          var wp = str($("#w-prenom").value, 60), wa = str($("#w-activite").value, 1500), wk = str($("#w-key").value, 300);
+          if (!next.profil.prenom && wp) next.profil.prenom = wp;
+          if (!next.profil.activite && wa) next.profil.activite = wa;
+          if (MODE === "web" && wk) { CFG.apiKey = wk; saveCfg(); }
+        }
+        S.data = next; S.sessionStart = S.data.fil.length; S.ctxFrom = S.data.fil.length; S.showAll = false;
+        persist();
+        hideConfirm();
+        if (isOpen($("#welcome"))) closeDialog($("#welcome"));
+        renderAll();
+        toast("Sauvegarde importée : " + next.projets.length + " projets, " + next.journal.length + " entrées de journal.");
+        if (!S.data.profil.prenom) openWelcome();
+      };
+      if (importFrom === "settings" && hasContent(S.data)) askConfirm("Remplacer tes données actuelles par cette sauvegarde (" + next.projets.length + " projets) ? Exporte-les d'abord si tu veux les garder.", apply);
+      else apply();
+    };
+    reader.onerror = function () { toast("Lecture du fichier impossible."); };
+    reader.readAsText(file);
+  }
+
+  /* ======================= Accueil ======================= */
+  var welcome = $("#welcome");
+  function openWelcome() {
+    $("#w-prenom").value = S.data.profil.prenom || "";
+    $("#w-activite").value = S.data.profil.activite || "";
+    $("#w-keyRow").hidden = MODE !== "web"; $("#w-claudeNote").hidden = MODE !== "claude";
+    $("#w-key").value = CFG.apiKey || "";
+    openDialog(welcome);
+    $("#w-prenom").focus();
+  }
+  function submitWelcome(ev) {
+    ev.preventDefault();
+    var prenom = $("#w-prenom").value.trim();
+    if (!prenom) { $("#w-prenom").focus(); return; }
+    S.data.profil.prenom = str(prenom, 60);
+    S.data.profil.activite = str($("#w-activite").value, 1500);
+    if (MODE === "web") { CFG.apiKey = str($("#w-key").value, 300); saveCfg(); }
+    persist();
+    closeDialog(welcome);
+    renderAll();
+    input.focus();
+  }
+
+  /* ======================= Interface ======================= */
+  var toastT = 0;
+  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 3600); }
+  function hint(msg) { $("#hint").textContent = msg || ""; }
+  function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight + 2, 160) + "px"; }
+  function copyText(s, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(s).then(function () { toast(okMsg || "Copié."); }, function () { toast("Copie refusée par le navigateur : sélectionne le texte à la main."); });
+    } else toast("Copie indisponible ici : sélectionne le texte à la main.");
+  }
+  function setView(v, fromHash) {
+    if (["alter", "projets", "cabinet", "journal"].indexOf(v) < 0) v = isMobile() ? "alter" : "projets";
+    if (v === "alter") S.mview = "alter"; else { S.bview = v; S.mview = "board"; }
+    $("#app").setAttribute("data-mview", S.mview);
+    ["projets", "cabinet", "journal"].forEach(function (id) { $("#view-" + id).hidden = id !== S.bview; });
+    var sel = (isMobile() && S.mview === "alter") ? "alter" : S.bview;
+    $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.view === sel)); });
+    if (!fromHash) { try { if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); } catch (e) { /* ignoré */ } }
+  }
+  function suggestions() {
+    if (!S.data.projets.length) return [
+      { label: "Démarrer mon QG", send: "Je démarre mon QG. Pose-moi les bonnes questions pour classer mes projets." },
+      { label: "Présente-moi le Cabinet", send: "Présente-moi le Cabinet en quelques phrases : qui fait quoi, et comment je m'en sers." },
+      { label: "Voici mes projets…", fill: "Voici mes projets en cours : " },
+      { label: "Avocat du diable…", fill: "Cassandre, attaque ce plan : " }
+    ];
+    return [
+      { label: "Point du jour", send: "Fais le point du jour : ce qui compte cette semaine, ce qui bloque, et ta recommandation." },
+      { label: "Revue des statuts", send: "Faisons la revue des statuts." },
+      { label: "Mes 3 priorités", send: "Aide-moi à fixer mes trois priorités des 30 prochains jours. Commence par les bonnes questions." },
+      { label: "Réunir le Cabinet…", fill: "Réunis le Cabinet sur : " },
+      { label: "Avocat du diable…", fill: "Cassandre, attaque ce plan : " },
+      { label: "Noter une décision…", fill: "Note cette décision : " }
+    ];
+  }
+  var SUGS = [];
+  function renderSuggestions() {
+    SUGS = suggestions();
+    $("#suggest").innerHTML = SUGS.map(function (s, i) { return '<button type="button" class="chip" data-sug="' + i + '">' + esc(s.label) + "</button>"; }).join("");
+  }
+  function fillInput(txt) { input.value = txt; autosize(); input.focus(); try { input.setSelectionRange(txt.length, txt.length); } catch (e) { /* ignoré */ } }
+  function updateComposer() {
+    var off = MODE === "claude" && S.ready && !S.sample;
+    input.disabled = off; $("#sendBtn").disabled = off;
+    if (MODE === "web" && !CFG.apiKey && S.ready) hint("Alter a besoin de ta clé API Anthropic pour répondre : ajoute-la dans Réglages.");
+    else if ($("#hint").textContent.indexOf("clé API") >= 0) hint("");
+  }
+  function renderAll() {
+    renderBrand(); renderSuggestions(); renderBoard(); renderChat(); renderVoiceUI(); updateComposer(); setAvatar(baseState());
+  }
+
+  function wire() {
+    $("#gearBtn").innerHTML = ICON.gear + "<span>Réglages</span>";
+    $("#gearBtn").addEventListener("click", function () { openSettings(); });
+    $$(".tab").forEach(function (t) { t.addEventListener("click", function () { setView(t.dataset.view); }); });
+    window.addEventListener("hashchange", function () { setView(location.hash.replace("#", ""), true); });
+    if (MQ.addEventListener) MQ.addEventListener("change", function () { setView(S.mview === "alter" && isMobile() ? "alter" : S.bview, true); });
+
+    $("#composer").addEventListener("submit", function (e) { e.preventDefault(); if (S.busy) { if (S.ctl) S.ctl.abort(); return; } send(); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!S.busy) send(); } });
+    input.addEventListener("input", autosize);
+    micBtn.addEventListener("click", micClick);
+    $("#suggest").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sug]"); if (!b) return;
+      var s = SUGS[+b.dataset.sug]; if (!s) return;
+      if (s.send) send(s.send); else fillInput(s.fill);
+    });
+    chatEl.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-copy")) { copyText(b.getAttribute("data-copy")); return; }
+      var act = b.dataset.act, m = b.closest(".msg"), t = m ? S.data.fil[+m.dataset.idx] : null;
+      if (act === "showall") { S.showAll = true; renderChat(); }
+      else if (act === "replay" && t) { VOICE.unlock(); VOICE.speak(t.content, true); }
+      else if (act === "copy" && t) copyText(plain(t.content).trim());
+      else if (act === "apply" && t) applyTurnActions(t, m);
+      else if (act === "ignore" && t) { t.actionsState = "ignored"; refreshTurn(m, t); persist(["fil"]); }
+      else if (act === "retry") { if (m) m.remove(); if (!S.busy) runAsk(); }
+      else if (act === "settings") openSettings("secIA");
+    });
+    $("#voiceBtn").addEventListener("click", function () {
+      CFG.voiceOn = !CFG.voiceOn; saveCfg(); renderVoiceUI();
+      if (!CFG.voiceOn) VOICE.stop(); else VOICE.unlock();
+    });
+    $("#stopBtn").innerHTML = ICON.stop + "<span>Arrêter</span>";
+    $("#stopBtn").addEventListener("click", function () { VOICE.stop(); });
+    $$('input[name="level"]').forEach(function (r) {
+      r.checked = r.value === CFG.level;
+      r.addEventListener("change", function () { if (r.checked) { CFG.level = r.value; saveCfg(); } });
+    });
+
+    $("#filters").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b) return; S.filter = b.dataset.f; renderProjets(); });
+    $("#domains").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]"); if (!b) return;
+      var act = b.dataset.act;
+      if (act === "start") { setView("alter"); send("Je démarre mon QG. Pose-moi les bonnes questions pour classer mes projets."); return; }
+      if (act === "add") { openEditor(null); return; }
+      var card = b.closest(".card"), p = card ? findProjet(card.dataset.id) : null; if (!p) return;
+      if (act === "edit") openEditor(p);
+      else if (act === "ask") {
+        if (S.busy) { toast("Alter répond encore : attends la fin ou arrête la réponse."); return; }
+        setView("alter");
+        send("Fais le point sur " + p.code + " (" + p.nom + ") : où on en est, ce qui bloque, la prochaine action.");
+      }
+    });
+    $("#addProject").addEventListener("click", function () { openEditor(null); });
+    $("#dlgForm").addEventListener("submit", saveEditor);
+    $("#dlgCancel").addEventListener("click", function () { closeDialog(dlg); S.editing = null; });
+    $("#dlgDelete").addEventListener("click", deleteEditing);
+    dlg.addEventListener("close", function () { S.editing = null; });
+
+    $("#cabinetBody").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ask]"); if (!b) return;
+      var x = X[b.dataset.ask]; if (!x) return;
+      setView("alter"); fillInput(x.nom + ", ");
+    });
+    $("#jForm").addEventListener("submit", addJournal);
+    $("#jlist").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-del]"); if (!b) return;
+      var li = b.closest(".jitem"); if (!li) return;
+      if (b.dataset.armed !== "1") {
+        b.dataset.armed = "1"; b.textContent = "Confirmer la suppression";
+        setTimeout(function () { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Supprimer"; } }, 4000);
+        return;
+      }
+      S.data.journal = S.data.journal.filter(function (j) { return j.id !== li.dataset.id; });
+      persist(["journal"]); renderJournal(); toast("Entrée supprimée.");
+    });
+
+    $("#wForm").addEventListener("submit", submitWelcome);
+    welcome.addEventListener("cancel", function (e) { if (!S.data.profil.prenom) e.preventDefault(); });
+    $("#w-import").addEventListener("click", function () { pickImport("welcome"); });
+    $("#fileIn").addEventListener("change", function (e) { readImport(e.target.files && e.target.files[0]); });
+
+    $("#sForm").addEventListener("submit", saveSettings);
+    $("#sClose").addEventListener("click", function () { closeDialog(setDlg); });
+    $("#sCancel").addEventListener("click", function () { closeDialog(setDlg); });
+    $("#s-keyShow").addEventListener("click", function () {
+      var k = $("#s-key"), show = k.type === "password"; k.type = show ? "text" : "password"; $("#s-keyShow").textContent = show ? "Masquer" : "Afficher";
+    });
+    $("#s-keyTest").addEventListener("click", testKey);
+    $("#s-export").addEventListener("click", exportData);
+    $("#s-import").addEventListener("click", function () { pickImport("settings"); });
+    $("#s-newTopic").addEventListener("click", function () {
+      S.ctxFrom = S.data.fil.length; closeDialog(setDlg); setView("alter");
+      chatEl.appendChild(sepEl("Nouveau sujet")); scrollChat(true);
+      toast("Nouveau sujet : Alter repart sans le fil précédent."); input.focus();
+    });
+    $("#s-clearHist").addEventListener("click", function () {
+      askConfirm("Effacer toute la conversation avec Alter ? Tes projets et ton journal restent intacts.", function () {
+        S.data.fil = []; S.sessionStart = 0; S.ctxFrom = 0; S.showAll = false;
+        persist(["fil"]); hideConfirm(); renderChat(); $("#present").innerHTML = ""; toast("Conversation effacée.");
+      });
+    });
+    $("#s-reset").addEventListener("click", function () {
+      askConfirm("Tout effacer : profil, projets, journal et conversation" + (MODE === "web" ? ", ainsi que ta clé API sur cet appareil" : "") + " ? Le QG redevient vierge. Exporte d'abord tes données si tu veux les garder.", function () {
+        S.data = blankData(); S.sessionStart = 0; S.ctxFrom = 0; S.showAll = false;
+        if (MODE === "web") { CFG.apiKey = ""; saveCfg(); }
+        persist(); hideConfirm(); closeDialog(setDlg); renderAll(); openWelcome(); toast("Le QG est de nouveau vierge.");
+      });
+    });
+    $("#s-confirmYes").addEventListener("click", function () { var fn = confirmAction; if (fn) fn(); else hideConfirm(); });
+    $("#s-confirmNo").addEventListener("click", hideConfirm);
+  }
+
+  /* ======================= Démarrage ======================= */
+  function use(name) {
+    try { return Promise.resolve(window.claude.use(name)).catch(function () { return null; }); }
+    catch (e) { return Promise.resolve(null); }
+  }
+  function startWith(raw) {
+    S.data = normalizeData(raw);
+    S.sessionStart = S.data.fil.length; S.ctxFrom = S.data.fil.length;
+    S.ready = true;
+    renderAll();
+    if (!S.data.profil.prenom) openWelcome();
+  }
+  function bootWeb() {
+    if ("speechSynthesis" in window) {
+      WebVoice.load();
+      try { window.speechSynthesis.onvoiceschanged = WebVoice.load; } catch (e) { /* rien */ }
+    }
+    setupDictation(); renderVoiceUI();
+    LocalStore.load().then(startWith);
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () { /* hors ligne indisponible */ }); });
+    }
+  }
+  function bootClaude() {
+    var gotSample = use("sample").then(function (s) {
+      S.sample = s;
+      if (s && s.limits) {
+        try {
+          s.limits().then(function (l) {
+            if (l && Array.isArray(l.modelTiers) && l.modelTiers.indexOf(CFG.level) < 0) {
+              CFG.level = "default";
+              $$('input[name="level"]').forEach(function (r) { r.checked = r.value === "default"; });
+            }
+          }, function () {});
+        } catch (e) { /* ignoré */ }
+      }
+    });
+    use("tts").then(function (t) { S.tts = t; setupClaudeTTS(); });
+    use("dictation").then(function (d) { S.dict = d; setupDictation(); });
+    use("downloads").then(function (d) { S.downloads = d; });
+    var gotStore = Promise.all([use("db"), use("user")]).then(function (r) {
+      var db = r[0], user = r[1];
+      S.db = db; S.user = user;
+      if (!db || !user || typeof user.id !== "function") return LocalStore;
+      return Promise.resolve(user.id()).then(function (uid) { return uid ? makeDbStore(db, uid) : LocalStore; }, function () { return LocalStore; });
+    });
+    Promise.all([gotSample, gotStore]).then(function (r) {
+      S.store = r[1];
+      return S.store.load().catch(function () { S.store = LocalStore; return LocalStore.load(); });
+    }).then(function (raw) {
+      if (!raw && S.store.kind === "db") {
+        return LocalStore.load().then(function (loc) {
+          if (loc) { S.data = normalizeData(loc); persist(); }
+          return loc;
+        });
+      }
+      return raw;
+    }).then(startWith, function () { startWith(null); });
+  }
+  function boot() {
+    $("#sendBtn").innerHTML = ICON.send;
+    micBtn.innerHTML = ICON.mic;
+    initEditor(); renderCabinet(); wire();
+    setView((location.hash || "").replace("#", ""), true);
+    renderAll();
+    if (MODE === "claude") bootClaude(); else bootWeb();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
