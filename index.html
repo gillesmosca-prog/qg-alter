@@ -855,12 +855,18 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   };
   function makeDbStore(db, uid) {
     var base = "data/users/" + uid + "/";
-    var PARTS = ["profil", "projets", "journal", "fil"];
+    var PARTS = ["profil", "projets", "journal", "fil"], MAX_DOC = 120000;
+    /* Un document de la base est limité en taille : on garde les éléments les plus récents. */
+    function fitRecent(items, newestFirst) {
+      var out = items.slice();
+      while (out.length > 1 && JSON.stringify(out).length > MAX_DOC) { if (newestFirst) out.pop(); else out.shift(); }
+      return out;
+    }
     function partDoc(d, n) {
       if (n === "profil") return { profil: d.profil, domaines: d.domaines, regles: d.regles };
       if (n === "projets") return { items: d.projets };
-      if (n === "journal") return { items: d.journal };
-      return { turns: d.fil };
+      if (n === "journal") return { items: fitRecent(d.journal, true) };
+      return { turns: fitRecent(d.fil, false) };
     }
     return {
       kind: "db",
@@ -2317,8 +2323,20 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       var db = r[0], user = r[1];
       S.db = db; S.user = user;
       if (!db || !user || typeof user.id !== "function") return LocalStore;
-      return Promise.resolve(user.id()).then(function (uid) { return uid ? makeDbStore(db, uid) : LocalStore; }, function () { return LocalStore; });
+      var canWrite = typeof user.can === "function" ? Promise.resolve(user.can("data.write")).catch(function () { return null; }) : Promise.resolve(null);
+      return Promise.all([Promise.resolve(user.id()).catch(function () { return null; }), canWrite]).then(function (v) {
+        if (!v[0]) return LocalStore;
+        if (v[1] === false) { S.readOnly = true; return LocalStore; }
+        return makeDbStore(db, v[0]);
+      });
     });
+    var slow = setTimeout(function () { if (!S.ready) hint("Ton espace Claude met du temps à répondre : tes données s'afficheront dès qu'il répond."); }, 10000);
+    var started = function (raw) {
+      clearTimeout(slow);
+      if (/met du temps/.test($("#hint").textContent)) hint("");
+      startWith(raw);
+      if (S.readOnly) hint("Ton accès à ce QG est en lecture seule : tes données restent dans ce navigateur. Exporte-les de temps en temps.");
+    };
     Promise.all([gotSample, gotStore]).then(function (r) {
       S.store = r[1];
       return S.store.load().catch(function () { S.store = LocalStore; return LocalStore.load(); });
@@ -2330,7 +2348,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
         });
       }
       return raw;
-    }).then(startWith, function () { startWith(null); });
+    }).then(started, function () { started(null); });
   }
   function boot() {
     $("#sendBtn").innerHTML = ICON.send;
