@@ -6,10 +6,14 @@
 <meta name="theme-color" content="#0F1D15">
 <meta name="description" content="Ton directeur de cabinet et ses 18 experts : une application qui garde tes projets, ton journal et vos échanges.">
 <title>QG d'Alter</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23142218' stroke='%23FF9F43' stroke-width='2.5'/%3E%3Crect x='20' y='21' width='7' height='15' rx='3.5' fill='%23FFEBD6'/%3E%3Crect x='37' y='21' width='7' height='15' rx='3.5' fill='%23FFEBD6'/%3E%3Crect x='26' y='43' width='12' height='3.2' rx='1.6' fill='%23FFD3A8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230C2215'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23FFA54C'/%3E%3Crect x='22' y='23' width='6' height='12' rx='3' fill='%230A1C11'/%3E%3Crect x='36' y='23' width='6' height='12' rx='3' fill='%230A1C11'/%3E%3Crect x='27' y='42' width='10' height='2.6' rx='1.3' fill='%230A1C11'/%3E%3C/svg%3E">
 <script>
 /* Hors de Claude : l'application s'installe (manifeste, icônes). Dans Claude, rien à ajouter. */
 (function () {
+  try {
+    var pr = JSON.parse(localStorage.getItem("qg-alter:v1:reglages") || "{}");
+    if (pr && (pr.look === "jade" || pr.look === "orange")) document.documentElement.setAttribute("data-alter", pr.look);
+  } catch (e) { /* stockage indisponible */ }
   try {
     if (window.claude && typeof window.claude.use === "function") return;
     var h = document.head;
@@ -81,6 +85,17 @@
   color-scheme:dark;
 }
 
+/* Alter : un visage qui tranche sur une scène vert profond, quel que soit le thème.
+   Orange par défaut (couleur opposée au vert), jade clair en option (même teinte, contraste fort). */
+:root{
+  --f0:#FFD9A3;--f1:#FFA54C;--f2:#E8781F;--f3:#A84C0A;
+  --eye:#0A1C11;--glint:#FFF4E6;--rim:#FFE3BF;--rim-o:.55;--halo:#FF9F43;--halo-o:.55;--sheen-o:.3;--listen:#5BD38D;
+  --stage-0:#1D4A30;--stage-1:#0C2215;--stage-2:#030805;
+}
+:root[data-alter="jade"]{
+  --f0:#F2FFF7;--f1:#B3F2CD;--f2:#52C98D;--f3:#1B7A4B;
+  --eye:#05200F;--glint:#FFFFFF;--rim:#EAFFF2;--rim-o:.65;--halo:#5BD38D;--halo-o:.45;--sheen-o:.38;--listen:#FFB766;
+}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
@@ -96,8 +111,8 @@ a{color:var(--brand)}
 .app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
 .top{display:flex;align-items:center;gap:12px;padding:9px clamp(14px,2.4vw,28px);background:var(--surface);border-bottom:1px solid var(--line);min-width:0}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.mini{position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 34%,#2C4232,#060A07 80%);box-shadow:0 0 0 1.5px rgba(255,159,67,.7)}
-.mini::before,.mini::after{content:"";position:absolute;top:9px;width:4px;height:9px;border-radius:3px;background:#FFEBD6;box-shadow:0 0 6px rgba(255,159,67,.9)}
+.mini{position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 30%,var(--f0),var(--f1) 45%,var(--f2) 85%,var(--f3));box-shadow:0 0 0 2px var(--stage-1)}
+.mini::before,.mini::after{content:"";position:absolute;top:9px;width:4px;height:9px;border-radius:3px;background:var(--eye)}
 .mini::before{left:9px}.mini::after{right:9px}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .brand-txt strong{font-family:var(--font-display);font-size:16px;font-weight:600}
@@ -128,7 +143,7 @@ a{color:var(--brand)}
 @media (max-width:560px){ .brand-txt{display:none} .tab{padding:7px 10px} .gear span{display:none} .gear{width:34px;padding:0;justify-content:center} }
 
 /* ---------- Scène d'Alter (toujours noire) ---------- */
-.stage{display:grid;justify-items:center;gap:3px;padding:16px 16px 12px;background:radial-gradient(120% 95% at 50% 16%,#213A2B 0%,#0F1D15 50%,#050806 100%);color:#EEF4EF;text-align:center}
+.stage{display:grid;justify-items:center;gap:3px;padding:16px 16px 12px;background:radial-gradient(120% 95% at 50% 16%,var(--stage-0) 0%,var(--stage-1) 50%,var(--stage-2) 100%);color:#EEF4EF;text-align:center}
 .stage h1{font-size:20px;font-weight:600;color:#fff;margin-top:4px}
 .stage .role{margin:0;font-size:12.5px;color:#AFC2B4}
 .state{display:inline-flex;align-items:center;gap:8px;margin:4px 0 0;min-height:20px;font-size:13px;color:#DCE7DE}
@@ -153,19 +168,22 @@ a{color:var(--brand)}
 
 /* ---------- Avatar ---------- */
 .avatar{display:block;width:var(--av);height:var(--av);overflow:visible}
-.avatar .face{fill:url(#avFace)}
-.avatar .rim{fill:none;stroke:#FF9F43;stroke-opacity:.6;stroke-width:1.5}
-.avatar .sheen{fill:#fff;opacity:.06}
+.avatar .halo{fill:var(--halo);opacity:var(--halo-o);filter:url(#faceHalo)}
+.avatar .face{fill:url(#faceGrad)}
+.avatar .rim{fill:none;stroke:var(--rim);stroke-opacity:var(--rim-o);stroke-width:1.5}
+.avatar .sheen{fill:#fff;opacity:var(--sheen-o)}
 .avatar .eyes{transform:translate(var(--gx,0px),var(--gy,0px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .avatar .eyes-in{transform-box:fill-box;transform-origin:center;transition:transform .3s ease}
-.avatar .eye{fill:#FFEBD6;filter:url(#avGlow);transform-box:fill-box;transform-origin:center;transition:transform .09s ease}
+.avatar .eye{fill:var(--eye);transform-box:fill-box;transform-origin:center;transition:transform .09s ease}
 .avatar.blink .eye{transform:scaleY(.1)}
-.avatar .mouth{fill:#FFD3A8;opacity:.95;transform-box:fill-box;transform-origin:center;transition:transform .25s ease}
+.avatar .glint{fill:var(--glint);opacity:.9;transition:opacity .09s ease}
+.avatar.blink .glint{opacity:0}
+.avatar .mouth{fill:var(--eye);opacity:.9;transform-box:fill-box;transform-origin:center;transition:transform .25s ease}
 .avatar .mouth.talk{transition:none}
-.avatar .ring{fill:none;stroke:#FF9F43;stroke-width:1.3;opacity:0;transform-box:fill-box;transform-origin:center}
-.avatar .orbit{fill:none;stroke:#FF9F43;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:70 502;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .3s}
+.avatar .ring{fill:none;stroke:var(--halo);stroke-width:1.3;opacity:0;transform-box:fill-box;transform-origin:center}
+.avatar .orbit{fill:none;stroke:var(--halo);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:70 502;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .3s}
 .avatar[data-state="idle"] .r1{animation:breathe 5.5s ease-in-out infinite}
-.avatar[data-state="listening"] .ring{stroke:#5BD38D;animation:ripple 2.1s ease-out infinite}
+.avatar[data-state="listening"] .ring{stroke:var(--listen);animation:ripple 2.1s ease-out infinite}
 .avatar[data-state="speaking"] .ring{animation:ripple 2.6s ease-out infinite}
 .avatar[data-state="listening"] .r2,.avatar[data-state="speaking"] .r2{animation-delay:.7s}
 .avatar[data-state="listening"] .r3,.avatar[data-state="speaking"] .r3{animation-delay:1.4s}
@@ -294,8 +312,13 @@ button.sep{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .empty-card .a-btns{gap:10px}
 
 /* ---------- Cabinet ---------- */
-.alterx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;margin-bottom:22px;border-radius:14px;background:radial-gradient(130% 160% at 0% 0%,#213A2B,#060A07);color:#EEF4EF}
+.alterx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;margin-bottom:22px;border-radius:14px;background:radial-gradient(130% 160% at 0% 0%,var(--stage-0),var(--stage-2));color:#EEF4EF}
 .alterx svg{width:58px;height:58px}
+.face-mini{overflow:visible}
+.face-mini .fm-halo{fill:var(--halo);opacity:var(--halo-o);filter:url(#faceHalo)}
+.face-mini .fm-face{fill:url(#faceGrad)}
+.face-mini .fm-sheen{fill:#fff;opacity:var(--sheen-o)}
+.face-mini .fm-eye,.face-mini .fm-mouth{fill:var(--eye)}
 .alterx h3{font-size:17px;font-weight:600;color:#fff}
 .alterx p{margin:2px 0 0;font-size:13.5px;color:#C9D6CC}
 .alterx .x-q{color:#FFC98F}
@@ -348,10 +371,11 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 .f-check input{margin-top:3px;accent-color:var(--brand)}
 .dlg-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .dlg-actions.spread{justify-content:space-between}
-.w-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:14px;background:radial-gradient(130% 160% at 0% 0%,#213A2B,#060A07);color:#EEF4EF}
+.w-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:14px;background:radial-gradient(130% 160% at 0% 0%,var(--stage-0),var(--stage-2));color:#EEF4EF}
 .w-head svg{width:64px;height:64px}
 .w-head h2{color:#fff}
 .w-head p{margin:4px 0 0;font-size:13.5px;color:#C9D6CC}
+.w-ai{display:grid;gap:12px}
 .w-note{margin:0;padding:9px 12px;border-radius:10px;background:var(--soft);font-size:13.5px}
 .s-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
@@ -378,6 +402,17 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="faceGrad" cx="40%" cy="30%" r="78%">
+      <stop offset="0" style="stop-color:var(--f0)"/>
+      <stop offset=".45" style="stop-color:var(--f1)"/>
+      <stop offset=".85" style="stop-color:var(--f2)"/>
+      <stop offset="1" style="stop-color:var(--f3)"/>
+    </radialGradient>
+    <filter id="faceHalo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+</svg>
 <div class="app" id="app" data-mview="alter">
   <header class="top">
     <div class="brand"><span class="mini" aria-hidden="true"></span><span class="brand-txt"><strong>QG d'Alter</strong><span id="brandSub">Ton directeur de cabinet et 18 experts</span></span></div>
@@ -395,27 +430,19 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       <div class="stage" id="stage" data-state="idle">
         <svg class="avatar" id="avatar" data-state="idle" viewBox="0 0 200 200" role="img" aria-labelledby="avTitle">
           <title id="avTitle">Alter</title>
-          <defs>
-            <radialGradient id="avFace" cx="50%" cy="34%" r="70%">
-              <stop offset="0" stop-color="#2C4232"/>
-              <stop offset=".55" stop-color="#142218"/>
-              <stop offset="1" stop-color="#060A07"/>
-            </radialGradient>
-            <filter id="avGlow" x="-100%" y="-60%" width="300%" height="220%">
-              <feGaussianBlur stdDeviation="2.4" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
+          <circle class="halo" cx="100" cy="103" r="74"/>
           <circle class="ring r1" cx="100" cy="100" r="84"/>
           <circle class="ring r2" cx="100" cy="100" r="84"/>
           <circle class="ring r3" cx="100" cy="100" r="84"/>
           <circle class="orbit" cx="100" cy="100" r="91"/>
           <circle class="face" cx="100" cy="100" r="76"/>
-          <circle class="rim" cx="100" cy="100" r="76"/>
-          <ellipse class="sheen" cx="82" cy="60" rx="40" ry="17"/>
+          <circle class="rim" cx="100" cy="100" r="75.2"/>
+          <ellipse class="sheen" cx="80" cy="58" rx="38" ry="16"/>
           <g class="eyes"><g class="eyes-in">
             <rect class="eye" x="69" y="80" width="14" height="28" rx="7"/>
             <rect class="eye" x="117" y="80" width="14" height="28" rx="7"/>
+            <circle class="glint" cx="79" cy="87" r="2.6"/>
+            <circle class="glint" cx="127" cy="87" r="2.6"/>
           </g></g>
           <rect class="mouth" id="mouth" x="88" y="131" width="24" height="5" rx="2.5"/>
         </svg>
@@ -489,16 +516,21 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 <dialog id="welcome" aria-labelledby="wTitle">
   <form class="dlg" id="wForm" autocomplete="off">
     <div class="w-head">
-      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="76" fill="#142218" stroke="#FF9F43" stroke-opacity=".7" stroke-width="3"/><rect x="69" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="117" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="88" y="131" width="24" height="5" rx="2.5" fill="#FFD3A8"/></svg>
+      <svg class="face-mini" viewBox="0 0 200 200" aria-hidden="true"><circle class="fm-halo" cx="100" cy="103" r="74"/><circle class="fm-face" cx="100" cy="100" r="76"/><ellipse class="fm-sheen" cx="80" cy="58" rx="38" ry="16"/><rect class="fm-eye" x="69" y="80" width="14" height="28" rx="7"/><rect class="fm-eye" x="117" y="80" width="14" height="28" rx="7"/><rect class="fm-mouth" x="88" y="131" width="24" height="5" rx="2.5"/></svg>
       <div><h2 id="wTitle">Bienvenue au QG d'Alter</h2><p>Alter est ton directeur de cabinet. Il dirige 18 experts en stratégie, finance, commerce, droit, tech, design et prise de recul, pour faire avancer tes projets avec toi.</p></div>
     </div>
     <p class="w-note">Ce QG est vierge. Tes projets, ton journal et vos échanges n'appartiennent qu'à toi.</p>
     <div class="f-row"><label for="w-prenom">Ton prénom</label><input id="w-prenom" maxlength="60" autocomplete="given-name" required></div>
     <div class="f-row"><label for="w-activite">Ton activité, en deux ou trois phrases <span class="opt">(facultatif)</span></label><textarea id="w-activite" rows="3" maxlength="1500" placeholder="Par exemple : je dirige une PME de 25 personnes à Lausanne et je prépare un nouveau service."></textarea></div>
-    <div class="f-row" id="w-keyRow">
-      <label for="w-key">Ta clé API Anthropic <span class="opt">(pour qu'Alter te réponde)</span></label>
-      <input id="w-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-      <p class="f-help">Crée-la sur <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>, dans Settings puis API keys. Elle reste dans ce navigateur et sert uniquement à appeler Claude ; chaque réponse est facturée sur ton compte Anthropic. Tu peux aussi l'ajouter plus tard, dans Réglages.</p>
+    <div class="w-ai" id="w-keyRow">
+      <div class="f-row"><label for="w-provider">Ton IA</label><select id="w-provider"></select></div>
+      <div class="f-row" id="w-baseRow" hidden><label for="w-base">Adresse de l'API</label><input id="w-base" type="url" spellcheck="false" placeholder="https://…/v1"></div>
+      <div class="f-row" id="w-modelRow" hidden><label for="w-model">Nom du modèle</label><input id="w-model" spellcheck="false" autocomplete="off"></div>
+      <div class="f-row">
+        <label for="w-key" id="w-keyLabel">Ta clé API</label>
+        <input id="w-key" type="password" autocomplete="off" spellcheck="false">
+        <p class="f-help" id="w-keyHelp"></p>
+      </div>
     </div>
     <p class="f-help" id="w-claudeNote" hidden>Alter répond avec ton compte Claude : aucune clé n'est nécessaire.</p>
     <div class="dlg-actions spread">
@@ -522,27 +554,38 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     <section class="s-sec" aria-labelledby="sec-ia" id="secIA">
       <h3 id="sec-ia">Intelligence</h3>
       <div id="s-webIA">
-        <div class="f-row">
-          <label for="s-key">Clé API Anthropic</label>
-          <div class="keywrap"><input id="s-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button type="button" class="btn sm" id="s-keyShow">Afficher</button></div>
-          <p class="f-help">À créer sur <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> (Settings, puis API keys). Elle reste dans ce navigateur. Fixe une limite de dépense dans ton compte Anthropic.</p>
+        <div class="f-grid two">
+          <div class="f-row"><label for="s-provider">Fournisseur d'IA</label><select id="s-provider"></select></div>
+          <div class="f-row"><label for="s-base">Adresse de l'API</label><input id="s-base" type="url" spellcheck="false" placeholder="https://…/v1"></div>
         </div>
-        <div class="s-row"><button type="button" class="btn sm" id="s-keyTest">Tester la clé</button><span class="f-help" id="s-keyResult" aria-live="polite"></span></div>
+        <div class="f-row">
+          <label for="s-key" id="s-keyLabel">Clé API</label>
+          <div class="keywrap"><input id="s-key" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn sm" id="s-keyShow">Afficher</button></div>
+          <p class="f-help" id="s-keyHelp"></p>
+        </div>
+        <div class="s-row"><button type="button" class="btn sm" id="s-keyTest">Tester la connexion</button><button type="button" class="btn sm" id="s-loadModels">Charger la liste des modèles</button><span class="f-help" id="s-keyResult" aria-live="polite"></span></div>
         <div class="f-grid">
-          <div class="f-row"><label for="s-mQuick">Modèle « Rapide »</label><input id="s-mQuick" spellcheck="false"></div>
-          <div class="f-row"><label for="s-mDefault">Modèle « Normal »</label><input id="s-mDefault" spellcheck="false"></div>
-          <div class="f-row"><label for="s-mComplex">Modèle « Approfondi »</label><input id="s-mComplex" spellcheck="false"></div>
+          <div class="f-row"><label for="s-mQuick">Modèle « Rapide »</label><input id="s-mQuick" spellcheck="false" list="s-modelList" autocomplete="off"></div>
+          <div class="f-row"><label for="s-mDefault">Modèle « Normal »</label><input id="s-mDefault" spellcheck="false" list="s-modelList" autocomplete="off"></div>
+          <div class="f-row"><label for="s-mComplex">Modèle « Approfondi »</label><input id="s-mComplex" spellcheck="false" list="s-modelList" autocomplete="off"></div>
+        </div>
+        <datalist id="s-modelList"></datalist>
+        <div class="f-row">
+          <label for="s-relay">Relais <span class="opt">(facultatif)</span></label>
+          <input id="s-relay" type="url" spellcheck="false" placeholder="https://mon-relais.exemple.workers.dev">
+          <p class="f-help">OpenAI, DeepSeek, Kimi et Mistral refusent parfois les appels qui viennent d'une page web. Un relais les transmet pour toi, avec ta clé : le dépôt de l'application en contient un, prêt à installer. Sans relais, passe par OpenRouter.</p>
         </div>
       </div>
-      <p class="f-help" id="s-claudeIA" hidden>Alter répond avec ton compte Claude, sur son usage. Aucune clé n'est nécessaire.</p>
+      <p class="f-help" id="s-claudeIA" hidden>Dans Claude, Alter répond avec ton compte Claude, sur son usage : aucune clé n'est nécessaire. Pour un autre modèle (ChatGPT, Gemini, DeepSeek, Kimi, Mistral…), ouvre la version autonome de l'application.</p>
     </section>
     <section class="s-sec" aria-labelledby="sec-voix">
-      <h3 id="sec-voix">Voix et conversation</h3>
+      <h3 id="sec-voix">Voix, apparence et conversation</h3>
       <div class="f-grid">
         <div class="f-row"><label for="s-voice">Voix d'Alter</label><select id="s-voice"></select></div>
         <div class="f-row"><label for="s-rate">Débit</label><select id="s-rate"><option value="0.9">Posé</option><option value="1">Normal</option><option value="1.15">Vif</option><option value="1.3">Rapide</option></select></div>
         <div class="f-row"><span class="f-lab">Disponibilité</span><p class="f-help" id="s-voiceInfo"></p></div>
       </div>
+      <div class="f-row"><label for="s-look">Apparence d'Alter</label><select id="s-look"><option value="orange">Visage orange sur vert profond : couleurs opposées</option><option value="jade">Visage jade clair sur vert profond : même couleur, contraste fort</option></select></div>
       <label class="f-check"><input type="checkbox" id="s-autoSend"> <span>Envoyer dès que j'arrête de dicter</span></label>
       <label class="f-check"><input type="checkbox" id="s-autoApply"> <span>Appliquer les mises à jour proposées par Alter sans me demander</span></label>
     </section>
@@ -693,7 +736,35 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   var FILTER_ORDER = ["cours", "decider", "bloque", "attente", "aconf", "veille", "livre"];
   var GENRES = { decision: "Décision", tache: "Tâche", idee: "Idée", note: "Note", revue: "Revue" };
   var CLAUDE_VOICES = ["buttery", "airy", "glassy", "rounded"];
-  var DEFAULT_MODELS = { quick: "claude-haiku-5-5", "default": "claude-sonnet-5-5", complex: "claude-opus-5-5" };
+  /* Fournisseurs de l'application autonome. « direct » : le fournisseur accepte les appels d'une page web.
+     Les autres passent par OpenRouter ou par un relais quand le navigateur bloque l'appel. */
+  var PROVIDERS = {
+    anthropic: { nom: "Claude (Anthropic)", court: "Anthropic", api: "anthropic", base: "https://api.anthropic.com/v1", direct: true,
+      models: { quick: "claude-haiku-5-5", "default": "claude-sonnet-5-5", complex: "claude-opus-5-5" },
+      cle: ["platform.claude.com", "https://platform.claude.com/settings/keys", "Settings, puis API keys"], ph: "sk-ant-…" },
+    google: { nom: "Gemini (Google)", court: "Google", api: "gemini", base: "https://generativelanguage.googleapis.com/v1beta", direct: true,
+      models: { quick: "gemini-flash-lite-latest", "default": "gemini-flash-latest", complex: "gemini-pro-latest" },
+      cle: ["aistudio.google.com", "https://aistudio.google.com/apikey", "Get API key"], ph: "AIza…" },
+    openrouter: { nom: "OpenRouter : tous les modèles, une seule clé", court: "OpenRouter", api: "openai", base: "https://openrouter.ai/api/v1", direct: true,
+      models: { quick: "openrouter/auto", "default": "openrouter/auto", complex: "openrouter/auto" },
+      cle: ["openrouter.ai", "https://openrouter.ai/keys", "Keys"], ph: "sk-or-…" },
+    openai: { nom: "ChatGPT (OpenAI)", court: "OpenAI", api: "openai", base: "https://api.openai.com/v1", direct: false, noLimit: true,
+      models: { quick: "gpt-6-luna", "default": "gpt-6.2-sol", complex: "gpt-6.2-astra" },
+      cle: ["platform.openai.com", "https://platform.openai.com/api-keys", "API keys"], ph: "sk-…" },
+    deepseek: { nom: "DeepSeek", court: "DeepSeek", api: "openai", base: "https://api.deepseek.com", direct: false,
+      models: { quick: "deepseek-flash", "default": "deepseek-flash", complex: "deepseek-v4-pro" },
+      cle: ["platform.deepseek.com", "https://platform.deepseek.com/api_keys", "API keys"], ph: "sk-…" },
+    moonshot: { nom: "Kimi (Moonshot AI)", court: "Moonshot AI", api: "openai", base: "https://api.moonshot.ai/v1", direct: false,
+      models: { quick: "kimi-k3", "default": "kimi-k3", complex: "kimi-k3.1-pro" },
+      cle: ["platform.kimi.ai", "https://platform.kimi.ai", "API keys"], ph: "sk-…" },
+    mistral: { nom: "Mistral AI", court: "Mistral AI", api: "openai", base: "https://api.mistral.ai/v1", direct: false,
+      models: { quick: "mistral-small-latest", "default": "mistral-medium-latest", complex: "mistral-large-latest" },
+      cle: ["console.mistral.ai", "https://console.mistral.ai/api-keys", "API keys"], ph: "" },
+    custom: { nom: "Autre service compatible OpenAI", court: "ce service", api: "openai", base: "", direct: true, keyOptional: true,
+      models: { quick: "", "default": "", complex: "" }, cle: null, ph: "" }
+  };
+  var PROVIDER_ORDER = ["anthropic", "google", "openrouter", "openai", "deepseek", "moonshot", "mistral", "custom"];
+  var LOOKS = ["orange", "jade"];
   var MAX_TURNS = 40, MAX_CONTEXT = 24, OLD_SHOWN = 12, MAX_JOURNAL = 500;
   var STORE_KEY = "qg-alter:v1:donnees", PREFS_KEY = "qg-alter:v1:reglages";
   var FENCE = "```";
@@ -891,18 +962,27 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 
   /* ======================= Réglages de l'appareil ======================= */
   function loadCfg() {
-    var def = { voiceOn: true, voice: "", rate: 1, level: "default", autoSend: true, autoApply: false, apiKey: "", models: clone(DEFAULT_MODELS) };
-    try {
-      var p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
-      if (p && typeof p === "object") Object.keys(def).forEach(function (k) { if (k in p && p[k] != null) def[k] = p[k]; });
-    } catch (e) { /* stockage indisponible */ }
+    var def = { voiceOn: true, voice: "", rate: 1, level: "default", autoSend: true, autoApply: false, look: "orange",
+      provider: "anthropic", keys: {}, models: {}, bases: {}, relay: "" };
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; } catch (e) { p = {}; /* stockage indisponible */ }
+    ["voiceOn", "voice", "rate", "level", "autoSend", "autoApply", "look", "provider", "relay"].forEach(function (k) { if (k in p && p[k] != null) def[k] = p[k]; });
+    ["keys", "bases"].forEach(function (k) { if (p[k] && typeof p[k] === "object") def[k] = p[k]; });
+    if (p.models && typeof p.models === "object") {
+      /* Ancien format : un seul jeu de modèles, pour Claude. */
+      if (typeof p.models.quick === "string" || typeof p.models["default"] === "string") def.models = { anthropic: { quick: p.models.quick, "default": p.models["default"], complex: p.models.complex } };
+      else def.models = p.models;
+    }
+    if (p.apiKey && !def.keys.anthropic) def.keys.anthropic = String(p.apiKey);
+    if (!PROVIDERS[def.provider]) def.provider = "anthropic";
     if (["quick", "default", "complex"].indexOf(def.level) < 0) def.level = "default";
+    if (LOOKS.indexOf(def.look) < 0) def.look = "orange";
     def.rate = Number(def.rate) || 1;
-    if (!def.models || typeof def.models !== "object") def.models = clone(DEFAULT_MODELS);
-    ["quick", "default", "complex"].forEach(function (k) { if (!def.models[k]) def.models[k] = DEFAULT_MODELS[k]; });
-    def.apiKey = str(def.apiKey, 300);
+    Object.keys(def.keys).forEach(function (k) { def.keys[k] = str(def.keys[k], 300); });
+    def.relay = str(def.relay, 300);
     return def;
   }
+  function applyLook() { try { document.documentElement.setAttribute("data-alter", CFG.look); } catch (e) { /* rien */ } }
   function saveCfg() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(CFG)); } catch (e) { /* ignoré */ } }
   var CFG = loadCfg();
 
@@ -932,7 +1012,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 
   /* ======================= Avatar ======================= */
   var AV = { svg: $("#avatar"), stage: $("#stage"), label: $("#stageState"), mouth: $("#mouth"), cur: "", raf: 0 };
-  var STATE_TXT = { idle: "Prêt", listening: "À l'écoute…", thinking: "Réfléchit…", writing: "Répond…", speaking: "Parle…", nokey: "Clé API à ajouter", off: "Hors ligne", loading: "Chargement…" };
+  var STATE_TXT = { idle: "Prêt", listening: "À l'écoute…", thinking: "Réfléchit…", writing: "Répond…", speaking: "Parle…", nokey: "Clé API à ajouter", setup: "Réglages à compléter", off: "Hors ligne", loading: "Chargement…" };
   function setAvatar(s) {
     if (AV.cur === s) return;
     AV.cur = s;
@@ -941,13 +1021,13 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     AV.label.textContent = STATE_TXT[s] || "";
     if (s === "speaking") startMouth(); else stopMouth();
   }
-  function aiReady() { return MODE === "claude" ? !!S.sample : !!CFG.apiKey; }
+  function aiReady() { return MODE === "claude" ? !!S.sample : !setupIssue(); }
   function baseState() {
     if (!S.ready) return "loading";
     if (S.dictState && S.dictState !== "idle") return "listening";
     if (S.busy) return S.streaming ? "writing" : "thinking";
     if (S.speaking) return "speaking";
-    if (MODE === "web" && !CFG.apiKey) return "nokey";
+    if (MODE === "web" && setupIssue()) return setupIssue() === "no_key" ? "nokey" : "setup";
     if (MODE === "claude" && !S.sample) return "off";
     return "idle";
   }
@@ -1039,21 +1119,27 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       .replace(/[ \t]+$/gm, "");
   }
   function visible(text) {
-    var t = String(text || ""), i = t.search(/```\s*qg/i);
+    var t = String(text || ""), i = t.search(/```[ \t]*qg\b|```[ \t]*json[ \t]*\n\s*[\[{]\s*"?actions/i);
     if (i >= 0) return t.slice(0, i);
-    return t.replace(/`{1,3}q?$/, "");
+    return t.replace(/`{1,3}[a-z]{0,4}\s*$/i, "");
   }
   var ACTION_TYPES = ["projet_maj", "projet_ajout", "journal", "regle", "profil"];
-  function splitActions(ans) {
-    var re = /```\s*qg\s*\n?([\s\S]*?)(?:```|$)/i, m = re.exec(ans || "");
-    if (!m) return { clean: String(ans || "").trim(), actions: [] };
-    var clean = (ans.slice(0, m.index) + ans.slice(m.index + m[0].length)).trim(), actions = [];
+  function parseActions(src) {
     try {
-      var j = JSON.parse(m[1].trim());
-      actions = Array.isArray(j) ? j : (j && Array.isArray(j.actions) ? j.actions : []);
-    } catch (e) { actions = []; }
-    actions = actions.filter(function (a) { return a && typeof a === "object" && ACTION_TYPES.indexOf(a.type) >= 0; }).slice(0, 15);
-    return { clean: clean, actions: actions };
+      var j = JSON.parse(String(src || "").trim());
+      var a = Array.isArray(j) ? j : (j && Array.isArray(j.actions) ? j.actions : null);
+      return a ? a.filter(function (x) { return x && typeof x === "object" && ACTION_TYPES.indexOf(x.type) >= 0; }).slice(0, 15) : null;
+    } catch (e) { return null; }
+  }
+  function splitActions(ans) {
+    var s = String(ans || ""), re = /```[ \t]*([a-z]*)[ \t]*\n?([\s\S]*?)(?:```|$)/gi, m;
+    while ((m = re.exec(s))) {
+      var lang = (m[1] || "").toLowerCase();
+      if (lang !== "qg" && lang !== "json" && lang !== "") continue;
+      var acts = parseActions(m[2]);
+      if (lang === "qg" || (acts && acts.length)) return { clean: (s.slice(0, m.index) + s.slice(m.index + m[0].length)).trim(), actions: acts || [] };
+    }
+    return { clean: s.trim(), actions: [] };
   }
   function speakersIn(text) {
     var ids = [];
@@ -1165,74 +1251,205 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     });
     return out;
   }
-  function httpCode(status, body) {
-    var t = body && body.error && body.error.type;
-    if (status === 401 || t === "authentication_error") return "bad_key";
-    if (status === 403 || t === "permission_error") return "forbidden";
-    if (status === 404 || t === "not_found_error") return "model_not_found";
-    if (status === 429 || t === "rate_limit_error") return "rate_limited";
-    if (status === 529 || status === 503 || t === "overloaded_error") return "overloaded";
-    if (status === 402 || /credit|billing/i.test((body && body.error && body.error.message) || "")) return "billing";
-    if (status === 400) return "invalid_request";
+  /* ---------- Fournisseurs d'IA (application autonome) ---------- */
+  function hostOf(u) { var m = /^https?:\/\/([^\/?#]+)/i.exec(String(u || "")); return m ? m[1] : ""; }
+  function provOf(id, cfg) {
+    cfg = cfg || CFG;
+    var pr = PROVIDERS[id] || PROVIDERS.anthropic, m = (cfg.models || {})[id] || {};
+    var base = str((cfg.bases || {})[id], 300) || pr.base;
+    return {
+      id: id, nom: pr.nom, court: pr.court, api: pr.api, direct: !!pr.direct, noLimit: !!pr.noLimit, keyOptional: !!pr.keyOptional,
+      base: base.replace(/\/+$/, ""), key: str((cfg.keys || {})[id], 300), relay: str(cfg.relay, 300).replace(/\/+$/, ""),
+      models: { quick: str(m.quick, 120) || pr.models.quick, "default": str(m["default"], 120) || pr.models["default"], complex: str(m.complex, 120) || pr.models.complex }
+    };
+  }
+  function provId() { return PROVIDERS[CFG.provider] ? CFG.provider : "anthropic"; }
+  function prov() { return provOf(provId()); }
+  function modelFor(p, level) { return p.models[level] || p.models["default"] || p.models.quick || p.models.complex || ""; }
+  function setupIssue(p) {
+    p = p || prov();
+    if (!p.key && !p.keyOptional) return "no_key";
+    if (!p.base || !modelFor(p, "default")) return "no_setup";
+    return "";
+  }
+  function setupText(p, long) {
+    p = p || prov();
+    var issue = setupIssue(p);
+    if (issue === "no_key") return long ? "Alter a besoin de ta clé API " + p.court + " pour répondre : ajoute-la dans Réglages." : "Ajoute ta clé API " + p.court + " dans Réglages pour que je puisse te répondre.";
+    if (issue === "no_setup") return long ? "Complète l'adresse de l'API et le nom du modèle dans Réglages pour qu'Alter puisse répondre." : "Complète l'adresse de l'API et le modèle dans Réglages pour que je puisse te répondre.";
+    return "";
+  }
+  /* Un fournisseur qui refuse les appels directs d'une page web peut passer par un relais. */
+  function viaRelay(url, p) {
+    if (!p.relay || p.direct) return url;
+    return p.relay + (p.relay.indexOf("?") >= 0 ? "&" : "?") + "url=" + encodeURIComponent(url);
+  }
+  function normErr(e, text) {
+    if (e && e.name === "AbortError") return { code: "cancelled", text: text };
+    if (e && e.code) { if (text && !e.text) e.text = text; return e; }
+    return { code: "network", message: (e && e.message) || "réseau", text: text };
+  }
+  function finishText(text, truncated) {
+    if (!String(text || "").trim()) throw { code: "empty_completion" };
+    return { text: text, truncated: !!truncated };
+  }
+  function httpCode(status, body, msg) {
+    var e = (body && body.error) || {}, t = String((typeof e === "object" && (e.type || e.status || e.code)) || ""), m = String(msg || (typeof e === "object" ? e.message : e) || "");
+    var all = t + " " + m;
+    if (status === 401 || /authentication|invalid.?api.?key|incorrect api key|API key not valid|API_KEY_INVALID|unauthori[sz]ed/i.test(all)) return "bad_key";
+    if (status === 402 || /insufficient_quota|billing|credit|balance|payment/i.test(all)) return "billing";
+    if (status === 403 || /permission/i.test(t)) return "forbidden";
+    if (status === 404 || /not_found|model_not_found|does not exist|is not found|not found for/i.test(all)) return "model_not_found";
+    if (status === 429 || /rate.?limit|RESOURCE_EXHAUSTED/i.test(all)) return "rate_limited";
+    if (status === 529 || status === 503 || status === 502 || /overloaded|UNAVAILABLE/i.test(t)) return "overloaded";
+    if (status === 400 || status === 422) return "invalid_request";
     return "upstream_error";
   }
-  function anthropicStream(system, messages, opts) {
-    var key = CFG.apiKey, model = (CFG.models && CFG.models[opts.level]) || DEFAULT_MODELS[opts.level] || DEFAULT_MODELS["default"];
-    if (!key) return Promise.reject({ code: "no_key" });
-    var text = "", stop = null, buf = "";
-    return fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST", signal: opts.signal,
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-      body: JSON.stringify({ model: model, max_tokens: opts.maxTokens || (opts.level === "complex" ? 4000 : 2000), system: system, messages: mergeTurns(messages), stream: true })
-    }).then(function (res) {
-      if (!res.ok) {
-        return res.json().catch(function () { return null; }).then(function (b) {
-          throw { code: httpCode(res.status, b), message: (b && b.error && b.error.message) || ("HTTP " + res.status) };
-        });
-      }
-      if (!res.body || !res.body.getReader) {
-        return res.text().then(function (t) { parseSSE(t + "\n\n"); return finish(); });
-      }
-      var reader = res.body.getReader(), dec = new TextDecoder();
-      function parseSSE(chunk) {
-        buf += chunk.replace(/\r\n?/g, "\n");
-        var i;
-        while ((i = buf.indexOf("\n\n")) >= 0) {
-          var evt = buf.slice(0, i); buf = buf.slice(i + 2);
-          var data = evt.split("\n").filter(function (l) { return l.indexOf("data:") === 0; }).map(function (l) { return l.slice(5).trim(); }).join("");
-          if (!data) continue;
-          var j; try { j = JSON.parse(data); } catch (e) { continue; }
-          if (j.type === "content_block_delta" && j.delta && j.delta.type === "text_delta") {
-            text += j.delta.text;
-            if (opts.onText) opts.onText({ text: text, delta: j.delta.text });
-          } else if (j.type === "message_delta" && j.delta && j.delta.stop_reason) stop = j.delta.stop_reason;
-          else if (j.type === "error") throw { code: httpCode(0, j), message: j.error && j.error.message, text: text };
-        }
-      }
-      function finish() {
-        if (!text.trim()) throw { code: "empty_completion" };
-        return { text: text, truncated: stop === "max_tokens" };
-      }
-      function pump() {
-        return reader.read().then(function (r) {
-          if (r.done) { parseSSE(dec.decode() + "\n\n"); return finish(); }
-          parseSSE(dec.decode(r.value, { stream: true }));
-          return pump();
-        });
-      }
-      return pump();
-    }).catch(function (e) {
-      if (e && e.name === "AbortError") throw { code: "cancelled", text: text };
-      if (e && e.code) { if (text && !e.text) e.text = text; throw e; }
-      throw { code: "network", message: (e && e.message) || "réseau", text: text };
+  function failFromResponse(res) {
+    return res.text().catch(function () { return ""; }).then(function (t) {
+      var b = null; try { b = JSON.parse(t); } catch (x) { b = null; }
+      if (Array.isArray(b)) b = b[0];
+      var err = (b && b.error) || {};
+      var msg = (typeof err === "string" ? err : err.message) || (b && b.message) || String(t || "").slice(0, 200) || ("HTTP " + res.status);
+      throw { code: httpCode(res.status, b, msg), message: msg, status: res.status };
     });
+  }
+  /* Lecture d'un flux SSE : chaque donnée JSON est passée à onData. */
+  function readSSE(res, onData) {
+    var dec = new TextDecoder(), buf = "";
+    function handle(chunk, flush) {
+      buf += chunk.replace(/\r\n?/g, "\n");
+      var i;
+      while ((i = buf.indexOf("\n\n")) >= 0 || (flush && buf.trim())) {
+        var evt;
+        if (i >= 0) { evt = buf.slice(0, i); buf = buf.slice(i + 2); } else { evt = buf; buf = ""; }
+        var data = evt.split("\n").filter(function (l) { return l.indexOf("data:") === 0; }).map(function (l) { return l.slice(5).replace(/^ /, ""); }).join("\n").trim();
+        if (!data || data === "[DONE]") continue;
+        var j; try { j = JSON.parse(data); } catch (x) { continue; }
+        onData(j);
+      }
+    }
+    if (!res.body || !res.body.getReader) return res.text().then(function (t) { handle(t, true); });
+    var reader = res.body.getReader();
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { handle(dec.decode(), true); return; }
+        handle(dec.decode(r.value, { stream: true }), false);
+        return pump();
+      });
+    }
+    return pump();
+  }
+  function anthropicStream(system, messages, opts, p) {
+    var text = "", stop = null;
+    var body = { model: modelFor(p, opts.level), max_tokens: opts.maxTokens || (opts.level === "complex" ? 4000 : 2000), system: system, messages: mergeTurns(messages), stream: true };
+    return fetch(viaRelay(p.base + "/messages", p), {
+      method: "POST", signal: opts.signal,
+      headers: { "content-type": "application/json", "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) return failFromResponse(res);
+      return readSSE(res, function (j) {
+        if (j.type === "content_block_delta" && j.delta && j.delta.type === "text_delta") {
+          text += j.delta.text;
+          if (opts.onText) opts.onText({ text: text, delta: j.delta.text });
+        } else if (j.type === "message_delta" && j.delta && j.delta.stop_reason) stop = j.delta.stop_reason;
+        else if (j.type === "error") throw { code: httpCode(0, j, j.error && j.error.message), message: j.error && j.error.message };
+      }).then(function () { return finishText(text, stop === "max_tokens"); });
+    }).catch(function (e) { throw normErr(e, text); });
+  }
+  function openaiStream(system, messages, opts, p, noLimit) {
+    var text = "", stop = null, limited = !(p.noLimit || noLimit);
+    var body = { model: modelFor(p, opts.level), messages: [{ role: "system", content: system }].concat(mergeTurns(messages)), stream: true };
+    if (limited) body.max_tokens = opts.maxTokens || (opts.level === "complex" ? 4000 : 2000);
+    var headers = { "content-type": "application/json" };
+    if (p.key) headers.authorization = "Bearer " + p.key;
+    return fetch(viaRelay(p.base + "/chat/completions", p), { method: "POST", signal: opts.signal, headers: headers, body: JSON.stringify(body) })
+      .then(function (res) {
+        if (!res.ok) {
+          return failFromResponse(res).catch(function (e) {
+            if (limited && e.code === "invalid_request" && /max_tokens|max_completion_tokens|max.?output/i.test(e.message || "")) throw { retryNoLimit: true };
+            throw e;
+          });
+        }
+        return readSSE(res, function (j) {
+          if (j.error) { var em = typeof j.error === "string" ? j.error : j.error.message; throw { code: httpCode(0, j, em), message: em }; }
+          var c = j.choices && j.choices[0];
+          if (!c) return;
+          var d = c.delta || c.message || {};
+          if (typeof d.content === "string" && d.content) {
+            text += d.content;
+            if (opts.onText) opts.onText({ text: text, delta: d.content });
+          }
+          if (c.finish_reason) stop = c.finish_reason;
+        }).then(function () { return finishText(text, stop === "length"); });
+      })
+      .catch(function (e) {
+        if (e && e.retryNoLimit) return openaiStream(system, messages, opts, p, true);
+        throw normErr(e, text);
+      });
+  }
+  function geminiStream(system, messages, opts, p) {
+    var text = "", stop = "", blocked = false, model = modelFor(p, opts.level).replace(/^models\//, "");
+    var body = {
+      systemInstruction: { parts: [{ text: system }] },
+      contents: mergeTurns(messages).map(function (m) { return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }; })
+    };
+    if (opts.maxTokens) body.generationConfig = { maxOutputTokens: opts.maxTokens };
+    var headers = { "content-type": "application/json" };
+    if (p.key) headers["x-goog-api-key"] = p.key;
+    return fetch(viaRelay(p.base + "/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse", p), { method: "POST", signal: opts.signal, headers: headers, body: JSON.stringify(body) })
+      .then(function (res) {
+        if (!res.ok) return failFromResponse(res);
+        return readSSE(res, function (j) {
+          if (j.error) throw { code: httpCode(j.error.code || 0, j, j.error.message), message: j.error.message };
+          if (j.promptFeedback && j.promptFeedback.blockReason) blocked = true;
+          var c = j.candidates && j.candidates[0];
+          if (!c) return;
+          ((c.content && c.content.parts) || []).forEach(function (pt) {
+            if (pt && typeof pt.text === "string" && pt.text && !pt.thought) {
+              text += pt.text;
+              if (opts.onText) opts.onText({ text: text, delta: pt.text });
+            }
+          });
+          if (c.finishReason) stop = c.finishReason;
+        }).then(function () {
+          if (!text.trim() && (blocked || /SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(stop))) throw { code: "refused" };
+          return finishText(text, stop === "MAX_TOKENS");
+        });
+      })
+      .catch(function (e) { throw normErr(e, text); });
+  }
+  function callProvider(p, system, messages, opts) {
+    var call = p.api === "anthropic" ? anthropicStream : (p.api === "gemini" ? geminiStream : openaiStream);
+    return call(system, messages, opts, p).catch(function (e) { if (e && !e.model) e.model = modelFor(p, opts.level); throw e; });
+  }
+  function listModels(p) {
+    var url, headers = {};
+    if (p.api === "anthropic") { url = p.base + "/models?limit=1000"; headers = { "x-api-key": p.key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }; }
+    else if (p.api === "gemini") { url = p.base + "/models?pageSize=1000"; if (p.key) headers["x-goog-api-key"] = p.key; }
+    else { url = p.base + "/models"; if (p.key) headers.authorization = "Bearer " + p.key; }
+    return fetch(viaRelay(url, p), { headers: headers }).then(function (res) {
+      if (!res.ok) return failFromResponse(res);
+      return res.json().then(function (j) {
+        var ids = [];
+        if (p.api === "gemini") (j.models || []).forEach(function (m) {
+          if (!m.supportedGenerationMethods || m.supportedGenerationMethods.indexOf("generateContent") >= 0) ids.push(String(m.name || "").replace(/^models\//, ""));
+        });
+        else (j.data || j.models || []).forEach(function (m) { var id = typeof m === "string" ? m : (m && (m.id || m.name)); if (id) ids.push(String(id)); });
+        ids = ids.filter(function (id) { return id && !/embed|whisper|tts|dall-e|image|audio|moderation|transcri|realtime|rerank|ocr|sora|speech/i.test(id); });
+        return ids.filter(function (id, i) { return ids.indexOf(id) === i; }).sort();
+      });
+    }).catch(function (e) { throw normErr(e, ""); });
   }
   function askAI(messages, opts) {
     var system = buildBrief();
     if (MODE === "claude") {
       return S.sample([{ role: "user", content: system }].concat(messages), { cache: false, signal: opts.signal, modelTier: opts.level, onText: opts.onText });
     }
-    return anthropicStream(system, messages, opts);
+    var p = prov(), issue = setupIssue(p);
+    if (issue) return Promise.reject({ code: issue });
+    return callProvider(p, system, messages, opts);
   }
 
   /* ======================= Conversation ======================= */
@@ -1246,7 +1463,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     var h = new Date().getHours(), hello = (h >= 5 && h < 18) ? "Bonjour" : "Bonsoir";
     var P = S.data.profil.prenom, name = P ? " " + P : "";
     if (!S.ready) return hello + ". Je charge ton QG…";
-    var keyNote = (MODE === "web" && !CFG.apiKey) ? " Ajoute ta clé API dans Réglages pour que je puisse te répondre." : "";
+    var keyNote = (MODE === "web" && setupIssue()) ? " " + setupText() : "";
     if (MODE === "claude" && !S.sample) keyNote = " Je ne peux pas répondre dans cette vue : ouvre le QG depuis claude.ai.";
     var ps = S.data.projets;
     if (!ps.length) return hello + name + ". Je suis Alter, ton directeur de cabinet, avec 18 experts. Ton QG est vierge : dis-moi sur quoi tu travailles en ce moment, et je classe tes projets avec le Cabinet." + keyNote;
@@ -1351,16 +1568,21 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       }
     };
   }
-  function errCopy(e) {
-    var code = e && e.code;
+  function errCopy(e, pp) {
+    var code = e && e.code, web = MODE === "web", p = pp || (web ? prov() : null), who = p ? p.court : "Claude";
+    var model = e && e.model ? "« " + e.model + " »" : "Ce modèle";
     switch (code) {
-      case "no_key": return "Ajoute ta clé API Anthropic dans Réglages pour qu'Alter puisse répondre.";
-      case "bad_key": return "La clé API est refusée par Anthropic. Vérifie-la dans Réglages.";
-      case "forbidden": return "Ta clé API n'a pas accès à ce modèle. Change de modèle ou de clé dans Réglages.";
-      case "model_not_found": return "Ce modèle n'existe pas ou n'est plus disponible. Corrige son nom dans Réglages.";
-      case "billing": return "Ton compte Anthropic n'a plus de crédit. Recharge-le sur platform.claude.com.";
-      case "overloaded": return "Le service Claude est surchargé. Réessaie dans un moment.";
-      case "network": return "Pas de connexion au service Claude. Vérifie ta connexion internet, puis réessaie.";
+      case "no_key": return "Ajoute ta clé API " + who + " dans Réglages pour qu'Alter puisse répondre.";
+      case "no_setup": return "Complète l'adresse de l'API et le nom du modèle dans Réglages pour qu'Alter puisse répondre.";
+      case "bad_key": return "La clé API est refusée par " + who + ". Vérifie-la dans Réglages.";
+      case "forbidden": return "Ta clé n'a pas accès à ce modèle chez " + who + ". Change de modèle ou de clé dans Réglages.";
+      case "model_not_found": return (e && e.model ? "Le modèle " + model : "Ce modèle") + " n'existe pas ou n'est plus disponible chez " + who + ". Choisis-en un autre dans Réglages, avec « Charger la liste des modèles ».";
+      case "billing": return "Ton compte " + who + " n'a plus de crédit. Recharge-le, puis réessaie.";
+      case "overloaded": return "Le service " + who + " est surchargé. Réessaie dans un moment.";
+      case "network":
+        if (p && !p.direct && !p.relay) return who + " n'a pas répondu à ce navigateur : il refuse probablement les appels directs depuis une page web. Deux solutions : passe par OpenRouter (une seule clé, les mêmes modèles), ou indique un relais dans Réglages.";
+        if (p && !p.direct && p.relay) return "Le relais ne répond pas. Vérifie son adresse dans Réglages, puis ta connexion internet.";
+        return "Pas de connexion à " + who + ". Vérifie ta connexion internet, puis réessaie.";
       case "invalid_request": return "La demande a été refusée : " + ((e && e.message) || "requête invalide") + ".";
       case "not_granted": return "Tu n'as pas autorisé cette page à utiliser Claude. Tu peux le permettre dans le menu Autorisations de la page.";
       case "sampling_disabled": return "Claude n'est pas disponible pour ce compte dans cette page.";
@@ -1373,7 +1595,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       default: return "La connexion a coupé pendant la réponse.";
     }
   }
-  var SETTINGS_CODES = ["no_key", "bad_key", "forbidden", "model_not_found"];
+  var SETTINGS_CODES = ["no_key", "no_setup", "bad_key", "forbidden", "model_not_found"];
+  function wantsSettings(code) { return MODE === "web" && (SETTINGS_CODES.indexOf(code) >= 0 || (code === "network" && !prov().direct)); }
   var FATAL_CLAUDE = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"];
   function canRetry(code) { return !code || ["upstream_error", "rate_limited", "empty_completion", "session_expired", "overloaded", "network", "prompt_too_large"].indexOf(code) >= 0; }
 
@@ -1383,7 +1606,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     VOICE.unlock();
     if (S.busy) { toast("Alter répond encore : attends la fin ou arrête la réponse."); return; }
     if (!aiReady()) {
-      if (MODE === "web") { toast("Ajoute d'abord ta clé API Anthropic."); openSettings("secIA"); }
+      if (MODE === "web") { toast(setupText(null, true)); openSettings("secIA"); }
       else toast("Alter ne peut pas répondre dans cette vue. Ouvre le QG depuis claude.ai.");
       return;
     }
@@ -1430,7 +1653,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       } else {
         if (code === "prompt_too_large") S.ctxFrom = Math.max(S.ctxFrom, S.data.fil.length - 6);
         if (MODE === "claude" && FATAL_CLAUDE.indexOf(code) >= 0) { S.sample = null; disableChat(errCopy(e)); }
-        live.fail(errCopy(e), code === "refused" ? "" : partial, aiReady() && canRetry(code), MODE === "web" && SETTINGS_CODES.indexOf(code) >= 0);
+        live.fail(errCopy(e), code === "refused" ? "" : partial, aiReady() && canRetry(code), wantsSettings(code));
       }
     }).then(function () {
       S.ctl = null; S.streaming = false; setBusy(false); setAvatar(baseState());
@@ -1918,8 +2141,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 
   /* ======================= Cabinet ======================= */
   function renderCabinet() {
-    var html = '<article class="alterx"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="76" fill="#142218" stroke="#FF9F43" stroke-opacity=".7" stroke-width="3"/>' +
-      '<rect x="69" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="117" y="80" width="14" height="28" rx="7" fill="#FFEBD6"/><rect x="88" y="131" width="24" height="5" rx="2.5" fill="#FFD3A8"/></svg>' +
+    var html = '<article class="alterx"><svg class="face-mini" viewBox="0 0 200 200" aria-hidden="true"><circle class="fm-halo" cx="100" cy="103" r="74"/><circle class="fm-face" cx="100" cy="100" r="76"/><ellipse class="fm-sheen" cx="80" cy="58" rx="38" ry="16"/><rect class="fm-eye" x="69" y="80" width="14" height="28" rx="7"/><rect class="fm-eye" x="117" y="80" width="14" height="28" rx="7"/><rect class="fm-mouth" x="88" y="131" width="24" height="5" rx="2.5"/></svg>' +
       "<div><h3>Alter · " + esc(ALTER.role) + "</h3><p>" + esc(ALTER.perimetre) + '</p><p class="x-q">« ' + esc(ALTER.question) + " »</p></div></article>";
     POLES.forEach(function (pole) {
       var xs = EXPERTS.filter(function (x) { return x.pole === pole.id; });
@@ -1978,15 +2200,54 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     if (S.store.kind === "db") return "Tes données sont enregistrées dans ton compte Claude, en privé : personne d'autre ne les voit, et tu les retrouves sur tous tes appareils.";
     return "Tes données sont enregistrées dans ce navigateur, sur cet appareil seulement. Exporte-les régulièrement pour les garder en lieu sûr ou les reprendre ailleurs.";
   }
+  function fillProviderSelect(sel) {
+    sel.innerHTML = PROVIDER_ORDER.map(function (id) { return '<option value="' + id + '">' + esc(PROVIDERS[id].nom) + "</option>"; }).join("");
+  }
+  function keyHelpHtml(id, forWelcome) {
+    var pr = PROVIDERS[id], parts = [];
+    if (pr.cle) parts.push('Crée-la sur <a href="' + pr.cle[1] + '" target="_blank" rel="noopener">' + pr.cle[0] + "</a> (" + esc(pr.cle[2]) + ").");
+    else parts.push("Indique l'adresse de l'API du service (elle se termine en général par /v1) et son modèle. Pour un modèle installé sur ton ordinateur (Ollama, LM Studio), la clé peut rester vide.");
+    if (id === "openrouter") parts.push("Une seule clé donne accès aux modèles d'OpenAI, Google, Anthropic, DeepSeek, Kimi, Mistral et bien d'autres, sans relais.");
+    parts.push(pr.cle ? "Elle reste dans ce navigateur, ne part que chez " + esc(pr.court) + ", et les réponses sont facturées sur ton compte " + esc(pr.court) + "." : "Elle reste dans ce navigateur.");
+    if (!pr.direct) parts.push(esc(pr.court) + " refuse parfois les appels directs depuis une page web : si Alter ne répond pas, passe par OpenRouter ou un relais (Réglages).");
+    if (forWelcome) parts.push("Tu peux aussi l'ajouter plus tard, dans Réglages.");
+    return parts.join(" ");
+  }
+  var DRAFT = null;
+  function showProvFields() {
+    var id = DRAFT.provider, pr = PROVIDERS[id], p = provOf(id, DRAFT);
+    $("#s-base").value = DRAFT.bases[id] || pr.base || "";
+    $("#s-base").placeholder = pr.base || "https://…/v1";
+    $("#s-key").value = p.key; $("#s-key").placeholder = pr.ph || ""; $("#s-key").type = "password"; $("#s-keyShow").textContent = "Afficher";
+    $("#s-keyLabel").textContent = "Clé API " + pr.court + (pr.keyOptional ? " (facultative pour un modèle local)" : "");
+    $("#s-keyHelp").innerHTML = keyHelpHtml(id, false);
+    $("#s-mQuick").value = p.models.quick; $("#s-mDefault").value = p.models["default"]; $("#s-mComplex").value = p.models.complex;
+    $("#s-modelList").innerHTML = ""; $("#s-keyResult").textContent = "";
+  }
+  function stashProvFields() {
+    if (!DRAFT) return;
+    var id = DRAFT.provider, pr = PROVIDERS[id], base = str($("#s-base").value, 300).replace(/\/+$/, "");
+    DRAFT.bases[id] = (base && base !== pr.base) ? base : "";
+    DRAFT.keys[id] = str($("#s-key").value, 300);
+    var m = { quick: str($("#s-mQuick").value, 120), "default": str($("#s-mDefault").value, 120), complex: str($("#s-mComplex").value, 120) };
+    DRAFT.models[id] = { quick: m.quick === pr.models.quick ? "" : m.quick, "default": m["default"] === pr.models["default"] ? "" : m["default"], complex: m.complex === pr.models.complex ? "" : m.complex };
+    DRAFT.relay = str($("#s-relay").value, 300);
+  }
   function openSettings(focusId) {
     var d = S.data;
     $("#s-prenom").value = d.profil.prenom; $("#s-activite").value = d.profil.activite;
-    $("#s-mode").textContent = MODE === "claude" ? "Dans Claude : Alter utilise ton compte Claude." : "Application autonome : Alter utilise ta clé API Anthropic.";
+    $("#s-mode").textContent = MODE === "claude" ? "Dans Claude : Alter utilise ton compte Claude." : "Application autonome : Alter répond avec " + prov().nom.split(" :")[0] + ".";
     $("#s-webIA").hidden = MODE !== "web"; $("#s-claudeIA").hidden = MODE !== "claude";
-    $("#s-key").value = CFG.apiKey; $("#s-key").type = "password"; $("#s-keyShow").textContent = "Afficher"; $("#s-keyResult").textContent = "";
-    $("#s-mQuick").value = CFG.models.quick; $("#s-mDefault").value = CFG.models["default"]; $("#s-mComplex").value = CFG.models.complex;
+    if (MODE === "web") {
+      DRAFT = { provider: provId(), keys: clone(CFG.keys || {}), models: clone(CFG.models || {}), bases: clone(CFG.bases || {}), relay: CFG.relay || "" };
+      fillProviderSelect($("#s-provider"));
+      $("#s-provider").value = DRAFT.provider;
+      $("#s-relay").value = DRAFT.relay;
+      showProvFields();
+    }
     fillVoiceSelect();
     $("#s-rate").value = String(CFG.rate);
+    $("#s-look").value = CFG.look;
     $("#s-voiceInfo").textContent = (VOICE.canSpeak() ? "Lecture à voix haute disponible." : "Lecture à voix haute indisponible ici.") + " " + (VOICE.canListen() ? "Dictée disponible." : "Dictée indisponible : utilise celle de ton clavier.");
     $("#s-autoSend").checked = !!CFG.autoSend; $("#s-autoApply").checked = !!CFG.autoApply;
     $("#s-domaines").innerHTML = d.domaines.filter(function (x) { return x.id !== "Z"; }).map(function (x) {
@@ -1997,7 +2258,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     hideConfirm();
     openDialog(setDlg);
     var target = focusId && document.getElementById(focusId);
-    if (target) { try { target.scrollIntoView({ block: "start" }); } catch (e) { /* rien */ } if (focusId === "secIA") $("#s-key").focus(); }
+    if (target) { try { target.scrollIntoView({ block: "start" }); } catch (e) { /* rien */ } if (focusId === "secIA" && MODE === "web") $("#s-key").focus(); }
   }
   function saveSettings(ev) {
     ev.preventDefault();
@@ -2009,11 +2270,12 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       if (t) t.nom = str(i.value, 60) || t.nom;
     });
     d.regles = $("#s-regles").value.split("\n").map(function (r) { return str(r, 400); }).filter(Boolean).slice(0, 60);
-    if (MODE === "web") {
-      CFG.apiKey = str($("#s-key").value, 300);
-      CFG.models = { quick: str($("#s-mQuick").value, 80) || DEFAULT_MODELS.quick, "default": str($("#s-mDefault").value, 80) || DEFAULT_MODELS["default"], complex: str($("#s-mComplex").value, 80) || DEFAULT_MODELS.complex };
+    if (MODE === "web" && DRAFT) {
+      stashProvFields();
+      CFG.provider = DRAFT.provider; CFG.keys = DRAFT.keys; CFG.models = DRAFT.models; CFG.bases = DRAFT.bases; CFG.relay = DRAFT.relay;
     }
     CFG.voice = $("#s-voice").value; CFG.rate = Number($("#s-rate").value) || 1;
+    CFG.look = LOOKS.indexOf($("#s-look").value) >= 0 ? $("#s-look").value : "orange"; applyLook();
     CFG.autoSend = $("#s-autoSend").checked; CFG.autoApply = $("#s-autoApply").checked;
     saveCfg();
     if (MODE === "claude" && S.tts && S.tts.setRate) { try { S.tts.setRate(CFG.rate).catch(function () {}); } catch (e) { /* rien */ } }
@@ -2023,15 +2285,25 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     toast("Réglages enregistrés.");
   }
   function testKey() {
-    var key = str($("#s-key").value, 300), out = $("#s-keyResult");
-    if (!key) { out.textContent = "Colle d'abord ta clé."; return; }
+    stashProvFields();
+    var p = provOf(DRAFT.provider, DRAFT), out = $("#s-keyResult"), issue = setupIssue(p);
+    if (issue) { out.textContent = errCopy({ code: issue }, p); return; }
     out.textContent = "Test en cours…";
-    var saved = CFG.apiKey, savedModels = CFG.models;
-    CFG.apiKey = key;
-    CFG.models = { quick: str($("#s-mQuick").value, 80) || DEFAULT_MODELS.quick, "default": savedModels["default"], complex: savedModels.complex };
-    anthropicStream("Réponds seulement : OK", [{ role: "user", content: "Test" }], { level: "quick", maxTokens: 5 })
-      .then(function () { out.textContent = "La clé fonctionne."; }, function (e) { out.textContent = (e && e.code === "empty_completion") ? "La clé fonctionne." : errCopy(e); })
-      .then(function () { CFG.apiKey = saved; CFG.models = savedModels; });
+    var model = modelFor(p, "quick");
+    callProvider(p, "Réponds seulement : OK", [{ role: "user", content: "Test" }], { level: "quick", maxTokens: 16 })
+      .then(function () { out.textContent = "Ça fonctionne avec " + model + "."; },
+        function (e) { out.textContent = (e && e.code === "empty_completion") ? "Ça fonctionne avec " + model + "." : errCopy(e, p); });
+  }
+  function loadModelList() {
+    stashProvFields();
+    var p = provOf(DRAFT.provider, DRAFT), out = $("#s-keyResult");
+    if (!p.base) { out.textContent = "Indique d'abord l'adresse de l'API."; return; }
+    if (!p.key && !p.keyOptional && DRAFT.provider !== "openrouter") { out.textContent = "Colle d'abord ta clé."; return; }
+    out.textContent = "Chargement des modèles…";
+    listModels(p).then(function (ids) {
+      $("#s-modelList").innerHTML = ids.slice(0, 600).map(function (id) { return '<option value="' + esc(id) + '"></option>'; }).join("");
+      out.textContent = ids.length ? ids.length + " modèles disponibles : clique dans un champ de modèle pour choisir." : "Aucun modèle de texte trouvé pour cette clé.";
+    }, function (e) { out.textContent = errCopy(e, p); });
   }
   var confirmAction = null;
   function askConfirm(text, fn) { confirmAction = fn; $("#s-confirmText").textContent = text; $("#s-confirm").hidden = false; $("#s-confirmYes").focus(); }
@@ -2075,7 +2347,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
           var wp = str($("#w-prenom").value, 60), wa = str($("#w-activite").value, 1500), wk = str($("#w-key").value, 300);
           if (!next.profil.prenom && wp) next.profil.prenom = wp;
           if (!next.profil.activite && wa) next.profil.activite = wa;
-          if (MODE === "web" && wk) { CFG.apiKey = wk; saveCfg(); }
+          if (MODE === "web" && (wk || $("#w-provider").value === "custom")) welcomeAI();
         }
         S.data = next; S.sessionStart = S.data.fil.length; S.ctxFrom = S.data.fil.length; S.showAll = false;
         persist();
@@ -2094,11 +2366,32 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 
   /* ======================= Accueil ======================= */
   var welcome = $("#welcome");
+  function updateWelcomeProv() {
+    var id = $("#w-provider").value, pr = PROVIDERS[id] || PROVIDERS.anthropic;
+    $("#w-key").value = (CFG.keys || {})[id] || "";
+    $("#w-key").placeholder = pr.ph || "";
+    $("#w-keyLabel").innerHTML = "Ta clé API " + esc(pr.court) + ' <span class="opt">(' + (pr.keyOptional ? "facultative pour un modèle local" : "pour qu'Alter te réponde") + ")</span>";
+    $("#w-keyHelp").innerHTML = keyHelpHtml(id, true);
+    $("#w-baseRow").hidden = id !== "custom"; $("#w-modelRow").hidden = id !== "custom";
+    if (id === "custom") { $("#w-base").value = (CFG.bases || {}).custom || ""; $("#w-model").value = ((CFG.models || {}).custom || {})["default"] || ""; }
+  }
+  function welcomeAI() {
+    if (MODE !== "web") return;
+    var id = PROVIDERS[$("#w-provider").value] ? $("#w-provider").value : "anthropic";
+    CFG.provider = id;
+    CFG.keys = CFG.keys || {}; CFG.keys[id] = str($("#w-key").value, 300);
+    if (id === "custom") {
+      CFG.bases = CFG.bases || {}; CFG.bases.custom = str($("#w-base").value, 300).replace(/\/+$/, "");
+      var m = str($("#w-model").value, 120);
+      if (m) { CFG.models = CFG.models || {}; CFG.models.custom = { quick: m, "default": m, complex: m }; }
+    }
+    saveCfg();
+  }
   function openWelcome() {
     $("#w-prenom").value = S.data.profil.prenom || "";
     $("#w-activite").value = S.data.profil.activite || "";
     $("#w-keyRow").hidden = MODE !== "web"; $("#w-claudeNote").hidden = MODE !== "claude";
-    $("#w-key").value = CFG.apiKey || "";
+    if (MODE === "web") { fillProviderSelect($("#w-provider")); $("#w-provider").value = provId(); updateWelcomeProv(); }
     openDialog(welcome);
     $("#w-prenom").focus();
   }
@@ -2108,7 +2401,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     if (!prenom) { $("#w-prenom").focus(); return; }
     S.data.profil.prenom = str(prenom, 60);
     S.data.profil.activite = str($("#w-activite").value, 1500);
-    if (MODE === "web") { CFG.apiKey = str($("#w-key").value, 300); saveCfg(); }
+    welcomeAI();
     persist();
     closeDialog(welcome);
     renderAll();
@@ -2159,8 +2452,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   function updateComposer() {
     var off = MODE === "claude" && S.ready && !S.sample;
     input.disabled = off; $("#sendBtn").disabled = off;
-    if (MODE === "web" && !CFG.apiKey && S.ready) hint("Alter a besoin de ta clé API Anthropic pour répondre : ajoute-la dans Réglages.");
-    else if ($("#hint").textContent.indexOf("clé API") >= 0) hint("");
+    if (MODE === "web" && S.ready && setupIssue()) { hint(setupText(null, true)); S.setupHint = true; }
+    else if (S.setupHint) { hint(""); S.setupHint = false; }
   }
   function renderAll() {
     renderBrand(); renderSuggestions(); renderBoard(); renderChat(); renderVoiceUI(); updateComposer(); setAvatar(baseState());
@@ -2255,6 +2548,9 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       var k = $("#s-key"), show = k.type === "password"; k.type = show ? "text" : "password"; $("#s-keyShow").textContent = show ? "Masquer" : "Afficher";
     });
     $("#s-keyTest").addEventListener("click", testKey);
+    $("#s-loadModels").addEventListener("click", loadModelList);
+    $("#s-provider").addEventListener("change", function () { stashProvFields(); DRAFT.provider = $("#s-provider").value; showProvFields(); });
+    $("#w-provider").addEventListener("change", updateWelcomeProv);
     $("#s-export").addEventListener("click", exportData);
     $("#s-import").addEventListener("click", function () { pickImport("settings"); });
     $("#s-newTopic").addEventListener("click", function () {
@@ -2269,9 +2565,9 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       });
     });
     $("#s-reset").addEventListener("click", function () {
-      askConfirm("Tout effacer : profil, projets, journal et conversation" + (MODE === "web" ? ", ainsi que ta clé API sur cet appareil" : "") + " ? Le QG redevient vierge. Exporte d'abord tes données si tu veux les garder.", function () {
+      askConfirm("Tout effacer : profil, projets, journal et conversation" + (MODE === "web" ? ", ainsi que tes clés API sur cet appareil" : "") + " ? Le QG redevient vierge. Exporte d'abord tes données si tu veux les garder.", function () {
         S.data = blankData(); S.sessionStart = 0; S.ctxFrom = 0; S.showAll = false;
-        if (MODE === "web") { CFG.apiKey = ""; saveCfg(); }
+        if (MODE === "web") { CFG.keys = {}; saveCfg(); }
         persist(); hideConfirm(); closeDialog(setDlg); renderAll(); openWelcome(); toast("Le QG est de nouveau vierge.");
       });
     });
@@ -2351,6 +2647,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     }).then(started, function () { started(null); });
   }
   function boot() {
+    applyLook();
     $("#sendBtn").innerHTML = ICON.send;
     micBtn.innerHTML = ICON.mic;
     initEditor(); renderCabinet(); wire();

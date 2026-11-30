@@ -7,7 +7,7 @@ L'application est **vierge** : chaque personne qui l'ouvre repart de zéro, avec
 ## Utiliser l'application
 
 1. Ouvre le lien de l'application (voir « Mettre en ligne » ci-dessous).
-2. À la première ouverture, indique ton prénom, ton activité en deux phrases et, hors de Claude, ta clé API Anthropic.
+2. À la première ouverture, indique ton prénom, ton activité en deux phrases et, hors de Claude, ton IA et sa clé API.
 3. Raconte tes projets à Alter : il les classe avec toi, domaine par domaine. Tu valides chaque ajout ou mise à jour d'un clic.
 
 Sur téléphone, ajoute l'application à l'écran d'accueil pour l'ouvrir comme une app :
@@ -19,22 +19,51 @@ Sur téléphone, ajoute l'application à l'écran d'accueil pour l'ouvrir comme 
 
 | | Dans Claude (artefact claude.ai) | Application autonome (ce dépôt, en ligne) |
 |---|---|---|
-| Qui répond | Claude, avec le compte Claude de la personne | Claude, avec la clé API Anthropic de la personne |
-| Coût | Inclus dans l'abonnement Claude, selon ses limites d'usage | Facturé à l'usage sur le compte Anthropic de la personne |
+| Qui répond | Claude, avec le compte Claude de la personne | L'IA choisie par la personne : Claude, Gemini, ChatGPT, DeepSeek, Kimi, Mistral ou un autre modèle |
+| Coût | Inclus dans l'abonnement Claude, selon ses limites d'usage | Facturé à l'usage sur le compte de la personne chez ce fournisseur |
 | Où vivent les données | Dans l'espace privé de la personne, sur son compte Claude | Dans le navigateur de l'appareil (localStorage) |
 | Plusieurs appareils | Oui, automatiquement | Non : exporter puis importer |
 | Voix | Lecture et dictée de Claude | Voix et dictée du navigateur |
 
 L'application détecte d'elle-même dans quel mode elle tourne.
 
-## Clé API (mode autonome)
+## Choisir son IA (application autonome)
 
-- Crée-la sur [platform.claude.com](https://platform.claude.com/settings/keys), dans Settings puis API keys.
-- Elle est enregistrée **dans ce navigateur seulement** et n'est envoyée qu'à `api.anthropic.com`.
-- Fixe une limite de dépense mensuelle dans ton compte Anthropic.
-- N'utilise pas l'application avec ta clé sur un ordinateur partagé.
+Dans l'accueil ou dans Réglages, choisis ton fournisseur et colle ta clé API. Chaque fournisseur garde sa propre clé : tu peux passer de l'un à l'autre sans rien ressaisir.
 
-Les modèles utilisés se règlent dans Réglages (Rapide, Normal, Approfondi).
+| Fournisseur | Où créer la clé | Appel direct depuis le navigateur |
+|---|---|---|
+| Claude (Anthropic) | platform.claude.com, Settings, API keys | Oui |
+| Gemini (Google) | aistudio.google.com, Get API key | Oui |
+| OpenRouter | openrouter.ai, Keys | Oui, et une seule clé donne accès aux modèles d'OpenAI, Google, Anthropic, DeepSeek, Kimi, Mistral et bien d'autres |
+| ChatGPT (OpenAI) | platform.openai.com, API keys | En général refusé : passe par OpenRouter ou par le relais |
+| DeepSeek | platform.deepseek.com, API keys | Variable : si Alter ne répond pas, OpenRouter ou relais |
+| Kimi (Moonshot AI) | platform.kimi.ai, API keys | Variable : si Alter ne répond pas, OpenRouter ou relais |
+| Mistral AI | console.mistral.ai, API keys | En général refusé : passe par OpenRouter ou par le relais |
+| Autre service compatible OpenAI | Selon le service (Groq, xAI, Together, Qwen, Ollama, LM Studio…) | Selon le service |
+
+- Les modèles « Rapide », « Normal » et « Approfondi » se règlent dans Réglages. Le bouton « Charger la liste des modèles » interroge le fournisseur et propose ses modèles du moment.
+- La clé est enregistrée **dans ce navigateur seulement** et n'est envoyée qu'au fournisseur choisi (ou à ton relais, si tu en indiques un).
+- Fixe une limite de dépense mensuelle chez ton fournisseur, et n'utilise pas l'application avec ta clé sur un ordinateur partagé.
+- Modèle installé sur ton ordinateur (Ollama) : choisis « Autre service compatible OpenAI », adresse `http://localhost:11434/v1`, sans clé. Lance Ollama avec `OLLAMA_ORIGINS` réglé sur l'adresse de la webapp. Fonctionne dans Chrome et Edge.
+
+### Le relais (facultatif)
+
+Quand un fournisseur refuse les appels qui viennent d'une page web, le fichier `relais/cloudflare-worker.js` les transmet à sa place, avec ta clé, sans rien garder. Installation sur Cloudflare (offre gratuite, cinq minutes) :
+
+1. Sur dash.cloudflare.com : Workers & Pages, puis Create, puis Create Worker. Donne-lui un nom, puis Deploy.
+2. Edit code : remplace tout le code par le contenu de `relais/cloudflare-worker.js`, puis Deploy.
+3. Dans le QG : Réglages, champ « Relais », colle l'adresse du Worker (`https://<nom>.<compte>.workers.dev`).
+4. Conseillé : dans le code, mets l'adresse de ta webapp dans `ORIGINES`, pour que personne d'autre ne puisse utiliser ton relais.
+
+Claude, Gemini et OpenRouter n'en ont pas besoin.
+
+## Apparence d'Alter
+
+Alter apparaît sur une scène vert profond, avec un visage qui s'en détache nettement. Réglages, « Apparence d'Alter » :
+
+- **Visage orange** (par défaut) : la couleur opposée au vert.
+- **Visage jade clair** : la même couleur que la scène, en beaucoup plus clair.
 
 ## Transmettre l'application
 
@@ -70,6 +99,7 @@ Alter n'a ni accès au web ni aux fichiers : quand il faut une recherche ou un l
 | `manifest.webmanifest` | Installation sur l'écran d'accueil |
 | `sw.js` | Ouverture hors ligne de l'application (pas des données ni des réponses) |
 | `icons/` | Icônes de l'application |
+| `relais/cloudflare-worker.js` | Relais facultatif pour les fournisseurs qui refusent les appels depuis une page web |
 | `.nojekyll` | Sert les fichiers tels quels sur GitHub Pages |
 
 ## Format d'export
