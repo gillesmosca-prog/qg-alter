@@ -203,6 +203,8 @@ a{color:var(--brand)}
 .msg{max-width:94%;font-size:14.5px;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;background:var(--soft);padding:9px 13px;border-radius:14px 14px 4px 14px}
 .msg.al{align-self:flex-start;padding:1px 0 1px 12px;border-left:2px solid var(--brand)}
+.msg.al.bridge{align-self:stretch;max-width:100%;padding:12px 14px;border:1px dashed var(--brand);border-left:3px solid var(--brand);border-radius:12px;background:var(--surface)}
+.bridge .b-open{margin:2px 0 4px}
 .msg.old{opacity:.7}
 .msg p{margin:0 0 .55em}
 .msg p:last-child{margin-bottom:0}
@@ -376,6 +378,25 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 .w-head h2{color:#fff}
 .w-head p{margin:4px 0 0;font-size:13.5px;color:#C9D6CC}
 .w-ai{display:grid;gap:12px}
+dialog{overflow:auto}
+.w-access{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.w-access legend{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px;padding:0}
+.w-opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+.w-opt strong{display:block;color:var(--ink);font-size:14px;margin-bottom:1px}
+.w-opt input{margin-top:3px;accent-color:var(--brand)}
+.w-opt:has(input:checked){border-color:var(--brand);background:var(--soft)}
+.bridge .b-title{margin:0}
+.bridge ol{margin:4px 0 6px;padding-left:1.2em}
+.bridge li{margin:3px 0}
+.bridge textarea{display:block;width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;margin:2px 0 8px}
+.bridge .b-more{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.bridge .mnote:empty{display:none}
+.bridge .mnote{margin:6px 0 0}
+#s-apiBox{margin-top:12px}
+.bridge textarea:focus{outline:none;border-color:var(--brand)}
+.bridge details{margin-top:8px;font-size:13px}
+.bridge details summary{cursor:pointer;color:var(--muted)}
+.bridge details textarea{min-height:120px;font-size:12px;font-family:var(--font-mono)}
 .w-note{margin:0;padding:9px 12px;border-radius:10px;background:var(--soft);font-size:13.5px}
 .s-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
@@ -523,13 +544,27 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     <div class="f-row"><label for="w-prenom">Ton prénom</label><input id="w-prenom" maxlength="60" autocomplete="given-name" required></div>
     <div class="f-row"><label for="w-activite">Ton activité, en deux ou trois phrases <span class="opt">(facultatif)</span></label><textarea id="w-activite" rows="3" maxlength="1500" placeholder="Par exemple : je dirige une PME de 25 personnes à Lausanne et je prépare un nouveau service."></textarea></div>
     <div class="w-ai" id="w-keyRow">
-      <div class="f-row"><label for="w-provider">Ton IA</label><select id="w-provider"></select></div>
-      <div class="f-row" id="w-baseRow" hidden><label for="w-base">Adresse de l'API</label><input id="w-base" type="url" spellcheck="false" placeholder="https://…/v1"></div>
-      <div class="f-row" id="w-modelRow" hidden><label for="w-model">Nom du modèle</label><input id="w-model" spellcheck="false" autocomplete="off"></div>
-      <div class="f-row">
-        <label for="w-key" id="w-keyLabel">Ta clé API</label>
-        <input id="w-key" type="password" autocomplete="off" spellcheck="false">
-        <p class="f-help" id="w-keyHelp"></p>
+      <fieldset class="w-access">
+        <legend>Comment Alter accède à ton IA ?</legend>
+        <label class="w-opt"><input type="radio" name="w-access" value="relay" checked><span><strong>Avec mon abonnement</strong>ChatGPT, Claude, Gemini, Le Chat, Copilot… Aucune clé : Alter prépare chaque message, tu le passes à ton IA par copier-coller.</span></label>
+        <label class="w-opt"><input type="radio" name="w-access" value="connect"><span><strong>En connectant mon compte OpenRouter</strong>Un clic, sans clé à copier. Alter répond tout seul, avec le modèle de ton choix (ChatGPT, Claude, Gemini…), payé à l'usage.</span></label>
+        <label class="w-opt"><input type="radio" name="w-access" value="api"><span><strong>Avec une clé API</strong>Claude, Gemini, ChatGPT, DeepSeek, Kimi, Mistral ou un autre service. Alter répond tout seul, facturé à l'usage.</span></label>
+      </fieldset>
+      <div class="f-row" id="w-relayBox">
+        <label for="w-service">Ton IA</label>
+        <select id="w-service"></select>
+        <p class="f-help">Tu gardes ton abonnement habituel, sans frais en plus. À chaque échange, Alter copie ton message : tu le colles dans ton IA, puis tu recolles sa réponse ici.</p>
+      </div>
+      <p class="f-help" id="w-connectBox" hidden>En ouvrant ton QG, tu passes sur openrouter.ai pour te connecter et autoriser le QG, puis tu reviens ici. Il te faut un compte OpenRouter avec du crédit.</p>
+      <div class="w-ai" id="w-apiBox" hidden>
+        <div class="f-row"><label for="w-provider">Ton fournisseur</label><select id="w-provider"></select></div>
+        <div class="f-row" id="w-baseRow" hidden><label for="w-base">Adresse de l'API</label><input id="w-base" type="url" spellcheck="false" placeholder="https://…/v1"></div>
+        <div class="f-row" id="w-modelRow" hidden><label for="w-model">Nom du modèle</label><input id="w-model" spellcheck="false" autocomplete="off"></div>
+        <div class="f-row">
+          <label for="w-key" id="w-keyLabel">Ta clé API</label>
+          <input id="w-key" type="password" autocomplete="off" spellcheck="false">
+          <p class="f-help" id="w-keyHelp"></p>
+        </div>
       </div>
     </div>
     <p class="f-help" id="w-claudeNote" hidden>Alter répond avec ton compte Claude : aucune clé n'est nécessaire.</p>
@@ -555,6 +590,12 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       <h3 id="sec-ia">Intelligence</h3>
       <div id="s-webIA">
         <div class="f-grid two">
+          <div class="f-row"><label for="s-access">Accès à l'IA</label><select id="s-access"><option value="relay">Avec mon abonnement (copier-coller)</option><option value="api">Clé API ou compte connecté (automatique)</option></select></div>
+          <div class="f-row" id="s-relayBox"><label for="s-service">Ton IA</label><select id="s-service"></select></div>
+        </div>
+        <p class="f-help" id="s-relayHelp">Alter copie chaque message pour toi : colle-le dans ton IA, puis recolle sa réponse dans le QG. Tu gardes ton abonnement, sans clé ni frais en plus.</p>
+        <div id="s-apiBox">
+        <div class="f-grid two">
           <div class="f-row"><label for="s-provider">Fournisseur d'IA</label><select id="s-provider"></select></div>
           <div class="f-row"><label for="s-base">Adresse de l'API</label><input id="s-base" type="url" spellcheck="false" placeholder="https://…/v1"></div>
         </div>
@@ -563,6 +604,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
           <div class="keywrap"><input id="s-key" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn sm" id="s-keyShow">Afficher</button></div>
           <p class="f-help" id="s-keyHelp"></p>
         </div>
+        <div class="s-row" id="s-orRow" hidden><button type="button" class="btn sm primary" id="s-orConnect">Se connecter avec OpenRouter</button><span class="f-help">Sans clé à copier : tu autorises le QG sur openrouter.ai, puis tu reviens ici.</span></div>
         <div class="s-row"><button type="button" class="btn sm" id="s-keyTest">Tester la connexion</button><button type="button" class="btn sm" id="s-loadModels">Charger la liste des modèles</button><span class="f-help" id="s-keyResult" aria-live="polite"></span></div>
         <div class="f-grid">
           <div class="f-row"><label for="s-mQuick">Modèle « Rapide »</label><input id="s-mQuick" spellcheck="false" list="s-modelList" autocomplete="off"></div>
@@ -575,8 +617,9 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
           <input id="s-relay" type="url" spellcheck="false" placeholder="https://mon-relais.exemple.workers.dev">
           <p class="f-help">OpenAI, DeepSeek, Kimi et Mistral refusent parfois les appels qui viennent d'une page web. Un relais les transmet pour toi, avec ta clé : le dépôt de l'application en contient un, prêt à installer. Sans relais, passe par OpenRouter.</p>
         </div>
+        </div>
       </div>
-      <p class="f-help" id="s-claudeIA" hidden>Dans Claude, Alter répond avec ton compte Claude, sur son usage : aucune clé n'est nécessaire. Pour un autre modèle (ChatGPT, Gemini, DeepSeek, Kimi, Mistral…), ouvre la version autonome de l'application : <a href="https://gillesmosca-prog.github.io/qg-alter/" target="_blank" rel="noopener">gillesmosca-prog.github.io/qg-alter</a>.</p>
+      <p class="f-help" id="s-claudeIA" hidden>Dans Claude, Alter répond avec ton compte Claude, sur son usage : aucune clé n'est nécessaire. Pour passer par un autre abonnement ou un autre modèle (ChatGPT, Gemini, Le Chat, DeepSeek, Kimi, Mistral…), ouvre la version autonome de l'application : <a href="https://gillesmosca-prog.github.io/qg-alter/" target="_blank" rel="noopener">gillesmosca-prog.github.io/qg-alter</a>.</p>
     </section>
     <section class="s-sec" aria-labelledby="sec-voix">
       <h3 id="sec-voix">Voix, apparence et conversation</h3>
@@ -764,6 +807,22 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       models: { quick: "", "default": "", complex: "" }, cle: null, ph: "" }
   };
   var PROVIDER_ORDER = ["anthropic", "google", "openrouter", "openai", "deepseek", "moonshot", "mistral", "custom"];
+  /* Accès par abonnement : la personne passe les messages à son IA habituelle (copier-coller). */
+  var RELAY_SERVICES = {
+    chatgpt: { nom: "ChatGPT", url: "https://chatgpt.com/" },
+    claude: { nom: "Claude", url: "https://claude.ai/new" },
+    gemini: { nom: "Gemini", url: "https://gemini.google.com/app" },
+    lechat: { nom: "Le Chat (Mistral)", court: "Le Chat", url: "https://chat.mistral.ai/chat" },
+    copilot: { nom: "Microsoft Copilot", court: "Copilot", url: "https://copilot.microsoft.com/" },
+    perplexity: { nom: "Perplexity", url: "https://www.perplexity.ai/" },
+    deepseek: { nom: "DeepSeek", url: "https://chat.deepseek.com/" },
+    kimi: { nom: "Kimi", url: "https://www.kimi.com/" },
+    grok: { nom: "Grok", url: "https://grok.com/" },
+    autre: { nom: "Une autre IA", court: "ton IA", url: "" }
+  };
+  var RELAY_ORDER = ["chatgpt", "claude", "gemini", "lechat", "copilot", "perplexity", "deepseek", "kimi", "grok", "autre"];
+  var RELAY_REMINDER = "(Rappel : réponds en tant qu'Alter et son Cabinet, selon les consignes du QG ; termine par le bloc qg si une mise à jour s'impose.)";
+  var OAUTH_KEY = "qg-alter:v1:openrouter-pkce", RELAY_KEY = "qg-alter:v1:relais";
   var LOOKS = ["orange", "jade"];
   var MAX_TURNS = 40, MAX_CONTEXT = 24, OLD_SHOWN = 12, MAX_JOURNAL = 500;
   var STORE_KEY = "qg-alter:v1:donnees", PREFS_KEY = "qg-alter:v1:reglages";
@@ -963,10 +1022,10 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   /* ======================= Réglages de l'appareil ======================= */
   function loadCfg() {
     var def = { voiceOn: true, voice: "", rate: 1, level: "default", autoSend: true, autoApply: false, look: "orange",
-      provider: "anthropic", keys: {}, models: {}, bases: {}, relay: "" };
+      access: "", service: "chatgpt", provider: "anthropic", keys: {}, models: {}, bases: {}, relay: "" };
     var p = {};
     try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") || {}; } catch (e) { p = {}; /* stockage indisponible */ }
-    ["voiceOn", "voice", "rate", "level", "autoSend", "autoApply", "look", "provider", "relay"].forEach(function (k) { if (k in p && p[k] != null) def[k] = p[k]; });
+    ["voiceOn", "voice", "rate", "level", "autoSend", "autoApply", "look", "access", "service", "provider", "relay"].forEach(function (k) { if (k in p && p[k] != null) def[k] = p[k]; });
     ["keys", "bases"].forEach(function (k) { if (p[k] && typeof p[k] === "object") def[k] = p[k]; });
     if (p.models && typeof p.models === "object") {
       /* Ancien format : un seul jeu de modèles, pour Claude. */
@@ -975,6 +1034,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     }
     if (p.apiKey && !def.keys.anthropic) def.keys.anthropic = String(p.apiKey);
     if (!PROVIDERS[def.provider]) def.provider = "anthropic";
+    if (def.access !== "relay" && def.access !== "api") def.access = Object.keys(def.keys).some(function (k) { return !!def.keys[k]; }) ? "api" : "relay";
+    if (!RELAY_SERVICES[def.service]) def.service = "chatgpt";
     if (["quick", "default", "complex"].indexOf(def.level) < 0) def.level = "default";
     if (LOOKS.indexOf(def.look) < 0) def.look = "orange";
     def.rate = Number(def.rate) || 1;
@@ -995,7 +1056,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     busy: false, streaming: false, ctl: null, editing: null,
     ttsState: "idle", ttsLang: "fr", speaking: false,
     dictState: "idle", dictLang: "fr", dictBase: "", dictFinal: "", dictPartial: "", dictStopping: false,
-    rec: null, recActive: false, saveChain: Promise.resolve(), pendingImport: null
+    rec: null, recActive: false, saveChain: Promise.resolve(), pendingImport: null,
+    relay: { primed: false, hInstr: "", hCtx: "", hData: "", opened: false, service: "" }, pendingRelay: null
   };
 
   function persist(parts) {
@@ -1012,22 +1074,29 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
 
   /* ======================= Avatar ======================= */
   var AV = { svg: $("#avatar"), stage: $("#stage"), label: $("#stageState"), mouth: $("#mouth"), cur: "", raf: 0 };
-  var STATE_TXT = { idle: "Prêt", listening: "À l'écoute…", thinking: "Réfléchit…", writing: "Répond…", speaking: "Parle…", nokey: "Clé API à ajouter", setup: "Réglages à compléter", off: "Hors ligne", loading: "Chargement…" };
+  var STATE_TXT = { idle: "Prêt", listening: "À l'écoute…", thinking: "Réfléchit…", writing: "Répond…", speaking: "Parle…", nokey: "Clé API à ajouter", setup: "Réglages à compléter", relay: "Attend la réponse", off: "Hors ligne", loading: "Chargement…" };
   function setAvatar(s) {
     if (AV.cur === s) return;
     AV.cur = s;
-    AV.svg.setAttribute("data-state", (s === "off" || s === "nokey" || s === "loading") ? "idle" : s);
+    AV.svg.setAttribute("data-state", (s === "off" || s === "nokey" || s === "loading" || s === "setup" || s === "relay") ? "idle" : s);
     AV.stage.setAttribute("data-state", s);
-    AV.label.textContent = STATE_TXT[s] || "";
+    AV.label.textContent = s === "relay" ? "Attend la réponse de " + relayService().court : (STATE_TXT[s] || "");
     if (s === "speaking") startMouth(); else stopMouth();
   }
-  function aiReady() { return MODE === "claude" ? !!S.sample : !setupIssue(); }
+  function accessMode() { return MODE === "claude" ? "claude" : (CFG.access === "relay" ? "relay" : "api"); }
+  function relayService() {
+    var id = RELAY_SERVICES[CFG.service] ? CFG.service : "chatgpt", r = RELAY_SERVICES[id];
+    return { id: id, nom: r.nom, court: r.court || r.nom, url: r.url, abo: id === "autre" ? "ton abonnement d'IA" : "ton abonnement " + (r.court || r.nom) };
+  }
+  function webIssue() { return (MODE === "web" && accessMode() === "api") ? setupIssue() : ""; }
+  function aiReady() { return MODE === "claude" ? !!S.sample : (accessMode() === "relay" || !setupIssue()); }
   function baseState() {
     if (!S.ready) return "loading";
     if (S.dictState && S.dictState !== "idle") return "listening";
     if (S.busy) return S.streaming ? "writing" : "thinking";
     if (S.speaking) return "speaking";
-    if (MODE === "web" && setupIssue()) return setupIssue() === "no_key" ? "nokey" : "setup";
+    if (S.pendingRelay) return "relay";
+    if (webIssue()) return webIssue() === "no_key" ? "nokey" : "setup";
     if (MODE === "claude" && !S.sample) return "off";
     return "idle";
   }
@@ -1131,6 +1200,17 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       return a ? a.filter(function (x) { return x && typeof x === "object" && ACTION_TYPES.indexOf(x.type) >= 0; }).slice(0, 15) : null;
     } catch (e) { return null; }
   }
+  function matchBrace(s, i) {
+    var depth = 0, inStr = false, escp = false;
+    for (var j = i; j < s.length; j++) {
+      var c = s[j];
+      if (inStr) { if (escp) escp = false; else if (c === "\\") escp = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === "{") depth++;
+      else if (c === "}") { depth--; if (depth === 0) return j; }
+    }
+    return -1;
+  }
   function splitActions(ans) {
     var s = String(ans || ""), re = /```[ \t]*([a-z]*)[ \t]*\n?([\s\S]*?)(?:```|$)/gi, m;
     while ((m = re.exec(s))) {
@@ -1138,6 +1218,19 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       if (lang !== "qg" && lang !== "json" && lang !== "") continue;
       var acts = parseActions(m[2]);
       if (lang === "qg" || (acts && acts.length)) return { clean: (s.slice(0, m.index) + s.slice(m.index + m[0].length)).trim(), actions: acts || [] };
+    }
+    /* Réponse recopiée depuis une autre IA : le bloc peut arriver sans ses balises de code. */
+    var lr = /\{\s*"actions"\s*:/g, lm, found = null;
+    while ((lm = lr.exec(s))) {
+      var end = matchBrace(s, lm.index);
+      if (end < 0) continue;
+      var la = parseActions(s.slice(lm.index, end + 1));
+      if (la && la.length) found = { start: lm.index, end: end + 1, actions: la };
+    }
+    if (found) {
+      var before = s.slice(0, found.start), lab = /(^|\n)[ \t]*(qg|json|code|copier le code|copy code|copier|copy|copiar|kopieren|copié|copied)[ \t]*\n?[ \t]*$/i;
+      while (lab.test(before)) before = before.replace(lab, "$1");
+      return { clean: (before + s.slice(found.end)).trim(), actions: found.actions };
     }
     return { clean: s.trim(), actions: [] };
   }
@@ -1165,7 +1258,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     if (p.resume) s += "\n  Résumé : " + p.resume;
     return s;
   }
-  function buildBrief() {
+  function briefParts(opts) {
+    var relay = !!(opts && opts.relay);
     var P = who(), d = S.data, now = new Date(), dt;
     try { dt = new Intl.DateTimeFormat("fr-CH", { dateStyle: "full", timeStyle: "short" }).format(now); } catch (e) { dt = now.toString(); }
     var team = ["- Alter (toi), directeur de cabinet : synthèse, arbitrages, prochaine action. Ta question : « " + ALTER.question + " »"]
@@ -1180,9 +1274,13 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     var jr = d.journal.slice(0, 20).map(function (j) {
       return "- " + fmtDateTime(j.date) + " · " + (GENRES[j.genre] || "Note") + (j.projet ? " (" + j.projet + ")" : "") + " : " + j.texte;
     }).join("\n");
-    var lines = [
+    var actTxt = d.profil.activite ? "Ce que " + P + " t'a dit de son activité : " + d.profil.activite : "Tu ne connais pas encore son activité : si c'est utile, demande-la en une question.";
+    var rulesTxt = d.regles.length ? d.regles.map(function (r) { return "- " + r; }).join("\n") : "(aucune pour l'instant ; si " + P + " t'en donne une, propose de l'inscrire)";
+    var domTxt = d.domaines.map(function (dm) { return dm.id + " · " + dm.nom; }).join(" ; ");
+    /* Les consignes, avec ou sans ce qui dépend des données (activité, règles, domaines). */
+    var mk = function (act, rules, doms) { return [
       "Tu es Alter, le directeur de cabinet et l'alter ego de " + P + ".",
-      d.profil.activite ? "Ce que " + P + " t'a dit de son activité : " + d.profil.activite : "Tu ne connais pas encore son activité : si c'est utile, demande-la en une question.",
+      act,
       "",
       "Tu diriges le Cabinet, 18 experts que tu fais intervenir selon le sujet. Ta mission : faire avancer ses projets, lui donner le meilleur recul, lui éviter les angles morts. Tu es un associé, pas un assistant : tu dis ce que tu penses, y compris quand ça dérange, et tu recommandes toujours une option. Vous vous parlez depuis son QG, une application où tes réponses s'affichent et peuvent être lues à voix haute.",
       "",
@@ -1192,7 +1290,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       "- Quand un expert intervient, son paragraphe commence par son prénom et son domaine entre parenthèses, suivis de deux-points, par exemple « Marc (finance) : ». Une à trois voix pour une question simple. Pour une décision importante, quatre ou cinq voix, Cassandre en dernier, puis ta synthèse : la recommandation, le risque principal, la prochaine action.",
       "- S'il te manque une information décisive, pose au plus deux questions, chacune avec la raison et ta recommandation par défaut.",
       "- N'invente jamais un fait, un chiffre, un nom, une date ou un statut. Le portefeuille ci-dessous est ta seule source sur ses projets : « statut à confirmer » veut dire que tu ne connais pas l'état actuel, et une information ancienne peut être dépassée.",
-      "- Ici, tu n'as ni web, ni fichiers, ni outils. Quand il faut une recherche, un document, du code, un e-mail ou un autre livrable, dis-le, puis écris un paragraphe qui commence par « Consigne : » avec la demande exacte que " + P + " collera dans un assistant qui a accès au web et aux fichiers, comme une conversation Claude.",
+      relay ? "- " + P + " recopie ta réponse dans son QG. Si tu as accès au web ou à des fichiers dans cette conversation, sers-t'en et cite tes sources. Sinon, quand il faut une recherche, un document, du code, un e-mail ou un autre livrable, écris un paragraphe qui commence par « Consigne : » avec la demande exacte à confier à un assistant qui y a accès."
+        : "- Ici, tu n'as ni web, ni fichiers, ni outils. Quand il faut une recherche, un document, du code, un e-mail ou un autre livrable, dis-le, puis écris un paragraphe qui commence par « Consigne : » avec la demande exacte que " + P + " collera dans un assistant qui a accès au web et aux fichiers, comme une conversation Claude.",
       "- Droit et finance : donne l'analyse experte ; pour un acte qui engage (signature, montage fiscal, dépôt officiel), rappelle en une ligne la validation par un avocat ou une fiduciaire.",
       "- Si " + P + " semble épuisé ou en difficulté, prends-le au sérieux avec humanité. Claire peut aider à y voir clair ; si c'est plus que de la fatigue, encourage à en parler à un proche ou à un professionnel.",
       "- Rien d'illégal, de trompeur ou de manipulateur.",
@@ -1201,19 +1300,22 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       team,
       "",
       "RÈGLES DE LA MAISON, POSÉES PAR " + P.toUpperCase(),
-      d.regles.length ? d.regles.map(function (r) { return "- " + r; }).join("\n") : "(aucune pour l'instant ; si " + P + " t'en donne une, propose de l'inscrire)",
+      rules,
       "",
       "DOMAINES DU PORTEFEUILLE",
-      d.domaines.map(function (dm) { return dm.id + " · " + dm.nom; }).join(" ; "),
-      "",
+      doms
+    ]; };
+    var lines = mk(actTxt, rulesTxt, domTxt);
+    var data = [
       "PORTEFEUILLE (" + ps.length + " projets, état au " + fmtDate(isoToday()) + ")",
       pf || "(vide)",
       "",
       "JOURNAL RÉCENT",
-      jr || "(vide)",
-      "",
+      jr || "(vide)"
+    ];
+    var tail = [
       "METTRE À JOUR LE QG",
-      "Quand " + P + " te demande de noter, ajouter, modifier ou classer quelque chose, ou t'annonce clairement un changement (statut, prochaine action, échéance, décision, idée, tâche, règle, activité), termine ta réponse par un bloc de code marqué qg qui contient du JSON. N'en parle pas dans ta réponse : l'application en fait un bouton de validation.",
+      "Quand " + P + " te demande de noter, ajouter, modifier ou classer quelque chose, ou t'annonce clairement un changement (statut, prochaine action, échéance, décision, idée, tâche, règle, activité), termine ta réponse par un bloc de code marqué qg qui contient du JSON. N'en parle pas dans ta réponse : l'application en fait un bouton de validation." + (relay ? " Garde-le en bloc de code : il est recopié avec ta réponse." : ""),
       FENCE + "qg",
       '{"actions":[{"type":"projet_maj","id":"P03","statut":"en cours","prochaine_action":"Appeler le fournisseur","echeance":"30.11.2026"},{"type":"journal","genre":"decision","texte":"Texte de la décision","projet":"P03"}]}',
       FENCE,
@@ -1226,12 +1328,21 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       "Statuts permis : en cours, à décider, en attente, bloqué, en veille, livré.",
       "N'inscris que ce que " + P + " a dit ou validé, jamais tes propres suggestions."
     ];
-    if (!ps.length) lines.push("", "LE QG EST VIDE",
-      "Aide " + P + " à le remplir. Demande d'abord, en une question, sur quoi il faut avancer en ce moment ; puis propose d'ajouter les projets cités (blocs qg projet_ajout), quelques-uns à la fois, dans les bons domaines.");
-    lines.push("", "REVUE DES STATUTS",
-      "Si " + P + " dit « faisons la revue des statuts », prends un par un les projets au statut à confirmer ou dont l'information date de plus de 30 jours, du plus ancien au plus récent. Pour chacun : une phrase sur ce que tu sais, puis une question courte. Après la réponse, propose la mise à jour (bloc qg) et passe au suivant. Une seule question à la fois.",
-      "", "Nous sommes le " + dt + " (heure locale).");
-    return lines.join("\n");
+    var empty = ps.length ? [] : ["", "LE QG EST VIDE",
+      "Aide " + P + " à le remplir. Demande d'abord, en une question, sur quoi il faut avancer en ce moment ; puis propose d'ajouter les projets cités (blocs qg projet_ajout), quelques-uns à la fois, dans les bons domaines."];
+    var review = ["", "REVUE DES STATUTS",
+      "Si " + P + " dit « faisons la revue des statuts », prends un par un les projets au statut à confirmer ou dont l'information date de plus de 30 jours, du plus ancien au plus récent. Pour chacun : une phrase sur ce que tu sais, puis une question courte. Après la réponse, propose la mise à jour (bloc qg) et passe au suivant. Une seule question à la fois."];
+    return {
+      head: lines.join("\n"), data: data.join("\n"), tail: tail.concat(empty, review).join("\n"),
+      date: "Nous sommes le " + dt + " (heure locale).",
+      /* Pour l'accès par abonnement : ce qui ne bouge qu'avec l'application, et le contexte qui suit les données. */
+      stable: mk("", "", "").concat(tail, review).join("\n"),
+      ctx: [actTxt, "", "RÈGLES DE LA MAISON, POSÉES PAR " + P.toUpperCase(), rulesTxt, "", "DOMAINES DU PORTEFEUILLE", domTxt].join("\n")
+    };
+  }
+  function buildBrief(opts) {
+    var b = briefParts(opts);
+    return [b.head, "", b.data, "", b.tail, "", b.date].join("\n");
   }
   function buildHistory() {
     var turns = S.data.fil, from = Math.max(S.ctxFrom || 0, turns.length - MAX_CONTEXT, 0);
@@ -1452,6 +1563,211 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     return callProvider(p, system, messages, opts);
   }
 
+  /* ---------- Avec son abonnement : Alter prépare le message, la personne le passe à son IA ---------- */
+  function freshRelay() { return { primed: false, hInstr: "", hCtx: "", hData: "", opened: false, service: "" }; }
+  function saveRelayState() {
+    S.relay.service = CFG.service;
+    try { sessionStorage.setItem(RELAY_KEY, JSON.stringify(S.relay)); } catch (e) { /* rien */ }
+  }
+  function loadRelayState() {
+    var r = null;
+    try { r = JSON.parse(sessionStorage.getItem(RELAY_KEY) || "null"); } catch (e) { r = null; }
+    if (r && typeof r === "object" && r.service === CFG.service) S.relay = { primed: !!r.primed, hInstr: str(r.hInstr, 20), hCtx: str(r.hCtx, 20), hData: str(r.hData, 20), opened: !!r.opened, service: r.service };
+  }
+  function resetRelay() { S.relay = freshRelay(); saveRelayState(); }
+  function hashText(t) { var h = 5381; t = String(t || ""); for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h >>> 0); }
+  function turnsForRelay(turns) {
+    var P = S.data.profil.prenom || "Moi";
+    return turns.map(function (t) {
+      var c = plain(t.content).trim();
+      if (c.length > 700) c = c.slice(0, 700) + "…";
+      return (t.role === "user" ? P : "Alter") + " : " + c;
+    }).join("\n\n");
+  }
+  function buildRelayPrompt(forceFull) {
+    var P = who(), b = briefParts({ relay: true }), fil = S.data.fil;
+    var q = (fil.length && fil[fil.length - 1].role === "user") ? fil[fil.length - 1].content : "";
+    var hInstr = hashText(b.stable), hCtx = hashText(b.ctx), hData = hashText(b.data);
+    var ctxNew = S.relay.hCtx !== hCtx, dataNew = S.relay.hData !== hData;
+    var mode = (forceFull || !S.relay.primed || S.relay.hInstr !== hInstr) ? "full" : ((ctxNew || dataNew) ? "update" : "short");
+    var text;
+    if (mode === "full") {
+      var before = fil.slice(Math.max(S.ctxFrom || 0, 0), Math.max(fil.length - 1, 0)).slice(-6);
+      text = [buildBrief({ relay: true }),
+        before.length ? "\nDERNIERS ÉCHANGES DANS LE QG\n" + turnsForRelay(before) : "",
+        "\nMESSAGE DE " + P.toUpperCase(), q,
+        "\n(Réponds à ce message en tant qu'Alter, selon les consignes ci-dessus.)"].filter(Boolean).join("\n");
+    } else if (mode === "update") {
+      text = ["MISE À JOUR DU QG (elle remplace ce que tu savais sur ces points)"].concat(ctxNew ? [b.ctx, ""] : [], dataNew ? [b.data, ""] : [], [P + " : " + q, "", RELAY_REMINDER]).join("\n");
+    } else {
+      text = P + " : " + q + "\n\n" + RELAY_REMINDER;
+    }
+    return { prompt: text, mode: mode, hInstr: hInstr, hCtx: hCtx, hData: hData, copied: null };
+  }
+  function copyPlain(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    } catch (e) { /* rien */ }
+    return Promise.resolve(false);
+  }
+  function canReadClipboard() { return !!(navigator.clipboard && navigator.clipboard.readText); }
+  function openService() {
+    var svc = relayService();
+    if (!svc.url) return false;
+    try { window.open(svc.url, "_blank", "noopener"); } catch (e) { return false; }
+    S.relay.opened = true; saveRelayState();
+    var b = $('#bridge [data-act="relay-open"]');
+    if (b) { b.className = "link"; b.textContent = "Rouvrir " + svc.court; }
+    return true;
+  }
+  function relaySend(forceFull) {
+    S.pendingRelay = buildRelayPrompt(forceFull);
+    var copying = copyPlain(S.pendingRelay.prompt);
+    showBridge();
+    copying.then(function (ok) { if (S.pendingRelay) { S.pendingRelay.copied = ok; updateBridgeNote(); } });
+    setAvatar(baseState());
+  }
+  function bridgeHtml() {
+    var svc = relayService(), n = esc(svc.court), pr = S.pendingRelay;
+    var open = !svc.url ? "" : S.relay.opened ? ' · <button type="button" class="link" data-act="relay-open">Rouvrir ' + n + "</button>"
+      : '<div class="b-open"><button type="button" class="btn primary sm" data-act="relay-open">Ouvrir ' + n + "</button></div>";
+    return '<p class="b-title"><strong>À faire dans ' + n + "</strong></p><ol>" +
+      "<li>Colle dans " + n + " le message copié" + (pr.mode === "full" ? ", avec les consignes d'Alter et l'état de ton QG" : "") + '. <button type="button" class="link" data-act="relay-copy">Copier à nouveau</button>' + open + "</li>" +
+      "<li>Copie sa réponse (bouton Copier sous la réponse), puis colle-la ici :</li></ol>" +
+      '<label class="sr" for="bridgeIn">Réponse de ' + n + "</label>" +
+      '<textarea id="bridgeIn" rows="3" placeholder="Réponse de ' + n + '…"></textarea>' +
+      '<div class="a-btns"><button type="button" class="btn primary sm" data-act="relay-done">Ajouter la réponse</button>' +
+      (canReadClipboard() ? '<button type="button" class="btn sm" data-act="relay-paste">Coller et ajouter</button>' : "") + "</div>" +
+      '<div class="b-more"><button type="button" class="link" data-act="relay-full">Renvoyer tout le contexte</button><button type="button" class="link" data-act="relay-cancel">Annuler l\'envoi</button></div>' +
+      '<p class="mnote" data-role="relay-note"></p>' +
+      '<details><summary>Voir le message copié</summary><textarea readonly rows="6" data-role="relay-prompt" aria-label="Message copié"></textarea></details>';
+  }
+  function showBridge() {
+    var old = $("#bridge");
+    if (old) old.remove();
+    if (!S.pendingRelay) return;
+    var w = document.createElement("div");
+    w.className = "msg al bridge"; w.id = "bridge";
+    w.innerHTML = bridgeHtml();
+    w.querySelector('[data-role="relay-prompt"]').value = S.pendingRelay.prompt;
+    chatEl.appendChild(w); scrollChat(true);
+    updateBridgeNote();
+  }
+  function updateBridgeNote() {
+    var el = $('#bridge [data-role="relay-note"]'), pr = S.pendingRelay;
+    if (!el || !pr) return;
+    var svc = relayService(), notes = [];
+    if (pr.copied === false) notes.push("La copie automatique n'a pas fonctionné : clique sur « Copier à nouveau », ou copie le message depuis « Voir le message copié ».");
+    if (pr.mode === "full") notes.push("Message long, c'est normal : il contient les consignes d'Alter. Les suivants seront courts si tu restes dans la même conversation" + (svc.id === "autre" ? "" : " " + svc.court) + ".");
+    else if (pr.mode === "update") notes.push("Le message contient aussi la mise à jour de ton QG.");
+    el.textContent = notes.join(" ");
+    if (pr.copied === false) { var dt = $("#bridge details"); if (dt) dt.open = true; }
+  }
+  function relayDone() {
+    var pr = S.pendingRelay, ta = $("#bridgeIn"), txt = ta ? ta.value.replace(/\r\n?/g, "\n").trim() : "";
+    if (!pr) return;
+    var n = relayService().court;
+    if (!txt) { toast("Colle d'abord la réponse de " + n + "."); if (ta) ta.focus(); return; }
+    if (txt.slice(0, 160) === pr.prompt.slice(0, 160).trim()) { toast("C'est ton message, pas la réponse : copie la réponse de " + n + "."); return; }
+    var parts = splitActions(txt);
+    var t = { role: "assistant", content: parts.clean || "…", at: new Date().toISOString(), via: relayService().id };
+    if (parts.actions.length) { t.actions = parts.actions; t.actionsState = "pending"; }
+    S.relay.primed = true; S.relay.hInstr = pr.hInstr; S.relay.hCtx = pr.hCtx; S.relay.hData = pr.hData; saveRelayState();
+    S.pendingRelay = null;
+    var b = $("#bridge");
+    if (b) b.remove();
+    S.data.fil.push(t);
+    var node = turnEl(t, S.data.fil.indexOf(t), false);
+    chatEl.appendChild(node); scrollChat(true);
+    markPresent(t.content);
+    afterTurn();
+    if (t.actions && CFG.autoApply) applyTurnActions(t, node);
+    setAvatar(baseState());
+    VOICE.speak(t.content, false);
+  }
+  function relayCancel() {
+    var fil = S.data.fil, last = fil[fil.length - 1];
+    S.pendingRelay = null;
+    /* La question repart dans la zone de saisie : on peut la corriger ou la garder pour plus tard. */
+    if (last && last.role === "user") {
+      fil.pop(); persist(["fil"]);
+      if (!input.value.trim()) { input.value = last.content; autosize(); }
+    }
+    renderChat();
+    setAvatar(baseState());
+    toast("Envoi annulé : ton message est revenu dans la zone de saisie.");
+  }
+  function relayCopy() {
+    var pr = S.pendingRelay;
+    if (!pr) return;
+    copyPlain(pr.prompt).then(function (ok) {
+      pr.copied = ok; updateBridgeNote();
+      toast(ok ? "Message copié." : "Copie refusée : sélectionne le message dans « Voir le message copié ».");
+    });
+  }
+  function relayPaste() {
+    navigator.clipboard.readText().then(function (t) {
+      var ta = $("#bridgeIn");
+      if (ta) ta.value = t || "";
+      relayDone();
+    }, function () { toast("Lecture refusée : colle la réponse avec Cmd+V ou Ctrl+V."); var ta = $("#bridgeIn"); if (ta) ta.focus(); });
+  }
+  function relayFull() {
+    if (!S.pendingRelay) return;
+    var ta = $("#bridgeIn"), typed = ta ? ta.value : "";
+    S.pendingRelay = buildRelayPrompt(true);
+    copyPlain(S.pendingRelay.prompt).then(function (ok) { if (S.pendingRelay) { S.pendingRelay.copied = ok; updateBridgeNote(); } });
+    showBridge();
+    if (typed && $("#bridgeIn")) $("#bridgeIn").value = typed;
+    toast("Tout le contexte est copié : colle-le dans une nouvelle conversation.");
+  }
+  function restoreRelay() {
+    var fil = S.data.fil;
+    if (accessMode() !== "relay" || S.pendingRelay || !fil.length || fil[fil.length - 1].role !== "user") return;
+    S.pendingRelay = buildRelayPrompt(false);
+    showBridge();
+  }
+
+  /* ---------- Connexion du compte OpenRouter, sans clé à copier (OAuth PKCE) ---------- */
+  function b64url(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function startOpenRouterConnect() {
+    var c = window.crypto;
+    if (!c || !c.subtle || !c.getRandomValues) { toast("Ce navigateur ne permet pas la connexion directe : colle plutôt une clé OpenRouter."); return; }
+    var bytes = new Uint8Array(32); c.getRandomValues(bytes);
+    var verifier = b64url(bytes);
+    Promise.all([c.subtle.digest("SHA-256", new TextEncoder().encode(verifier)), S.saveChain.catch(function () {})]).then(function (r) {
+      var h = r[0];
+      try { sessionStorage.setItem(OAUTH_KEY, verifier); } catch (e) { /* rien */ }
+      var back = location.origin + location.pathname;
+      window.open("https://openrouter.ai/auth?callback_url=" + encodeURIComponent(back) + "&code_challenge=" + b64url(new Uint8Array(h)) + "&code_challenge_method=S256", "_self");
+    }, function () { toast("Connexion impossible depuis ce navigateur : colle plutôt une clé OpenRouter."); });
+  }
+  function handleOAuthReturn() {
+    var code = null, verifier = null;
+    try { code = new URLSearchParams(location.search).get("code"); } catch (e) { code = null; }
+    if (!code) return;
+    try { verifier = sessionStorage.getItem(OAUTH_KEY); sessionStorage.removeItem(OAUTH_KEY); } catch (e) { verifier = null; }
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* rien */ }
+    if (!verifier) return;
+    fetch("https://openrouter.ai/api/v1/auth/keys", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: code, code_verifier: verifier, code_challenge_method: "S256" })
+    }).then(function (res) { return res.ok ? res.json() : failFromResponse(res); }).then(function (j) {
+      if (!j || !j.key) throw { code: "upstream_error" };
+      CFG.keys = CFG.keys || {}; CFG.keys.openrouter = str(j.key, 300); CFG.provider = "openrouter"; CFG.access = "api";
+      saveCfg();
+      if (S.ready) { updateComposer(); setAvatar(baseState()); refreshGreeting(); }
+      toast("Compte OpenRouter connecté : Alter peut te répondre.");
+    }).catch(function () {
+      toast("La connexion à OpenRouter n'a pas abouti.");
+      hint("La connexion à OpenRouter n'a pas abouti. Réessaie depuis Réglages, ou colle une clé OpenRouter.");
+    });
+  }
+
   /* ======================= Conversation ======================= */
   var chatEl = $("#chat"), input = $("#input");
   function scrollChat(force) {
@@ -1463,7 +1779,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     var h = new Date().getHours(), hello = (h >= 5 && h < 18) ? "Bonjour" : "Bonsoir";
     var P = S.data.profil.prenom, name = P ? " " + P : "";
     if (!S.ready) return hello + ". Je charge ton QG…";
-    var keyNote = (MODE === "web" && setupIssue()) ? " " + setupText() : "";
+    var keyNote = webIssue() ? " " + setupText() : "";
+    if (accessMode() === "relay" && !S.data.fil.length) keyNote = " Tu passes par " + relayService().abo + " : je copie chaque message pour toi, tu le colles dans " + relayService().court + ", puis tu recolles sa réponse ici.";
     if (MODE === "claude" && !S.sample) keyNote = " Je ne peux pas répondre dans cette vue : ouvre le QG depuis claude.ai.";
     var ps = S.data.projets;
     if (!ps.length) return hello + name + ". Je suis Alter, ton directeur de cabinet, avec 18 experts. Ton QG est vierge : dis-moi sur quoi tu travailles en ce moment, et je classe tes projets avec le Cabinet." + keyNote;
@@ -1548,6 +1865,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       chatEl.appendChild(turnEl(turns[i], i, false));
     }
     scrollChat(true);
+    if (S.pendingRelay) showBridge();
   }
   function appendTurn(t) { chatEl.appendChild(turnEl(t, S.data.fil.indexOf(t), false)); scrollChat(true); }
   function liveBubble() {
@@ -1605,6 +1923,11 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     if (!text) return;
     VOICE.unlock();
     if (S.busy) { toast("Alter répond encore : attends la fin ou arrête la réponse."); return; }
+    if (S.pendingRelay) {
+      toast("Colle d'abord la réponse de " + relayService().court + " dans le cadre prévu, ou annule l'envoi.");
+      var bi = $("#bridgeIn"); if (bi) bi.focus();
+      return;
+    }
     if (!aiReady()) {
       if (MODE === "web") { toast(setupText(null, true)); openSettings("secIA"); }
       else toast("Alter ne peut pas répondre dans cette vue. Ouvre le QG depuis claude.ai.");
@@ -1614,6 +1937,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     VOICE.stop();
     var t = { role: "user", content: text, at: new Date().toISOString() };
     S.data.fil.push(t); appendTurn(t);
+    if (accessMode() === "relay") { persist(["fil"]); relaySend(false); return; }
     runAsk();
   }
   function setBusy(b) {
@@ -1626,6 +1950,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   }
   function runAsk() {
     if (!aiReady()) return;
+    if (accessMode() === "relay") { restoreRelay(); return; }
     var live = liveBubble(), ctl = new AbortController(), level = CFG.level;
     S.ctl = ctl; S.streaming = false; setBusy(true); setAvatar("thinking");
     var p;
@@ -2223,6 +2548,11 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     $("#s-keyHelp").innerHTML = keyHelpHtml(id, false);
     $("#s-mQuick").value = p.models.quick; $("#s-mDefault").value = p.models["default"]; $("#s-mComplex").value = p.models.complex;
     $("#s-modelList").innerHTML = ""; $("#s-keyResult").textContent = "";
+    $("#s-orRow").hidden = id !== "openrouter";
+  }
+  function showAccessBoxes() {
+    var a = $("#s-access").value;
+    $("#s-relayBox").hidden = a !== "relay"; $("#s-relayHelp").hidden = a !== "relay"; $("#s-apiBox").hidden = a !== "api";
   }
   function stashProvFields() {
     if (!DRAFT) return;
@@ -2236,7 +2566,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   function openSettings(focusId) {
     var d = S.data;
     $("#s-prenom").value = d.profil.prenom; $("#s-activite").value = d.profil.activite;
-    $("#s-mode").textContent = MODE === "claude" ? "Dans Claude : Alter utilise ton compte Claude." : "Application autonome : Alter répond avec " + prov().nom.split(" :")[0] + ".";
+    $("#s-mode").textContent = MODE === "claude" ? "Dans Claude : Alter utilise ton compte Claude." :
+      (accessMode() === "relay" ? "Application autonome : Alter passe par " + relayService().abo + ", par copier-coller." : "Application autonome : Alter répond avec " + prov().nom.split(" :")[0] + ".");
     $("#s-webIA").hidden = MODE !== "web"; $("#s-claudeIA").hidden = MODE !== "claude";
     if (MODE === "web") {
       DRAFT = { provider: provId(), keys: clone(CFG.keys || {}), models: clone(CFG.models || {}), bases: clone(CFG.bases || {}), relay: CFG.relay || "" };
@@ -2244,6 +2575,9 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       $("#s-provider").value = DRAFT.provider;
       $("#s-relay").value = DRAFT.relay;
       showProvFields();
+      $("#s-access").value = accessMode() === "relay" ? "relay" : "api";
+      fillServiceSelect($("#s-service")); $("#s-service").value = relayService().id;
+      showAccessBoxes();
     }
     fillVoiceSelect();
     $("#s-rate").value = String(CFG.rate);
@@ -2262,7 +2596,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   }
   function saveSettings(ev) {
     ev.preventDefault();
-    var d = S.data, prenom = $("#s-prenom").value.trim();
+    var d = S.data, prenom = $("#s-prenom").value.trim(), answerNow = false;
     if (prenom) d.profil.prenom = str(prenom, 60);
     d.profil.activite = str($("#s-activite").value, 1500);
     $$("#s-domaines input").forEach(function (i) {
@@ -2273,6 +2607,13 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     if (MODE === "web" && DRAFT) {
       stashProvFields();
       CFG.provider = DRAFT.provider; CFG.keys = DRAFT.keys; CFG.models = DRAFT.models; CFG.bases = DRAFT.bases; CFG.relay = DRAFT.relay;
+      var acc = $("#s-access").value === "api" ? "api" : "relay", svc = RELAY_SERVICES[$("#s-service").value] ? $("#s-service").value : "chatgpt";
+      var changed = acc !== CFG.access || svc !== CFG.service;
+      CFG.access = acc; CFG.service = svc;
+      if (changed) {
+        resetRelay();
+        if (S.pendingRelay) { S.pendingRelay = null; var br = $("#bridge"); if (br) br.remove(); answerNow = acc === "api"; }
+      }
     }
     CFG.voice = $("#s-voice").value; CFG.rate = Number($("#s-rate").value) || 1;
     CFG.look = LOOKS.indexOf($("#s-look").value) >= 0 ? $("#s-look").value : "orange"; applyLook();
@@ -2283,6 +2624,9 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     closeDialog(setDlg);
     renderBrand(); renderBoard(); refreshGreeting(); renderVoiceUI(); setAvatar(baseState()); updateComposer();
     toast("Réglages enregistrés.");
+    /* Un message resté sans réponse repart par le nouvel accès. */
+    if (accessMode() === "relay") restoreRelay();
+    else if (answerNow && aiReady() && !S.busy) runAsk();
   }
   function testKey() {
     stashProvFields();
@@ -2347,7 +2691,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
           var wp = str($("#w-prenom").value, 60), wa = str($("#w-activite").value, 1500), wk = str($("#w-key").value, 300);
           if (!next.profil.prenom && wp) next.profil.prenom = wp;
           if (!next.profil.activite && wa) next.profil.activite = wa;
-          if (MODE === "web" && (wk || $("#w-provider").value === "custom")) welcomeAI();
+          if (MODE === "web" && (welcomeAccess() !== "api" || wk || $("#w-provider").value === "custom")) S.importHow = welcomeAI();
         }
         S.data = next; S.sessionStart = S.data.fil.length; S.ctxFrom = S.data.fil.length; S.showAll = false;
         persist();
@@ -2356,6 +2700,8 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
         renderAll();
         toast("Sauvegarde importée : " + next.projets.length + " projets, " + next.journal.length + " entrées de journal.");
         if (!S.data.profil.prenom) openWelcome();
+        if (S.importHow === "connect") startOpenRouterConnect();
+        S.importHow = "";
       };
       if (importFrom === "settings" && hasContent(S.data)) askConfirm("Remplacer tes données actuelles par cette sauvegarde (" + next.projets.length + " projets) ? Exporte-les d'abord si tu veux les garder.", apply);
       else apply();
@@ -2375,8 +2721,24 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     $("#w-baseRow").hidden = id !== "custom"; $("#w-modelRow").hidden = id !== "custom";
     if (id === "custom") { $("#w-base").value = (CFG.bases || {}).custom || ""; $("#w-model").value = ((CFG.models || {}).custom || {})["default"] || ""; }
   }
+  function fillServiceSelect(sel) {
+    sel.innerHTML = RELAY_ORDER.map(function (id) { return '<option value="' + id + '">' + esc(RELAY_SERVICES[id].nom) + "</option>"; }).join("");
+  }
+  function welcomeAccess() { var r = $('input[name="w-access"]:checked'); return r ? r.value : "relay"; }
+  function updateWelcomeAccess() {
+    var a = welcomeAccess();
+    $("#w-relayBox").hidden = a !== "relay"; $("#w-connectBox").hidden = a !== "connect"; $("#w-apiBox").hidden = a !== "api";
+  }
   function welcomeAI() {
-    if (MODE !== "web") return;
+    if (MODE !== "web") return "";
+    var a = welcomeAccess();
+    if (a === "relay") {
+      var svc = RELAY_SERVICES[$("#w-service").value] ? $("#w-service").value : "chatgpt";
+      if (CFG.access !== "relay" || CFG.service !== svc) { CFG.access = "relay"; CFG.service = svc; resetRelay(); }
+      saveCfg(); return "relay";
+    }
+    if (a === "connect") { CFG.access = "api"; CFG.provider = "openrouter"; saveCfg(); return "connect"; }
+    CFG.access = "api";
     var id = PROVIDERS[$("#w-provider").value] ? $("#w-provider").value : "anthropic";
     CFG.provider = id;
     CFG.keys = CFG.keys || {}; CFG.keys[id] = str($("#w-key").value, 300);
@@ -2386,12 +2748,18 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       if (m) { CFG.models = CFG.models || {}; CFG.models.custom = { quick: m, "default": m, complex: m }; }
     }
     saveCfg();
+    return "api";
   }
   function openWelcome() {
     $("#w-prenom").value = S.data.profil.prenom || "";
     $("#w-activite").value = S.data.profil.activite || "";
     $("#w-keyRow").hidden = MODE !== "web"; $("#w-claudeNote").hidden = MODE !== "claude";
-    if (MODE === "web") { fillProviderSelect($("#w-provider")); $("#w-provider").value = provId(); updateWelcomeProv(); }
+    if (MODE === "web") {
+      fillProviderSelect($("#w-provider")); $("#w-provider").value = provId(); updateWelcomeProv();
+      fillServiceSelect($("#w-service")); $("#w-service").value = relayService().id;
+      $$('input[name="w-access"]').forEach(function (r) { r.checked = r.value === (CFG.access === "api" ? "api" : "relay"); });
+      updateWelcomeAccess();
+    }
     openDialog(welcome);
     $("#w-prenom").focus();
   }
@@ -2401,11 +2769,11 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     if (!prenom) { $("#w-prenom").focus(); return; }
     S.data.profil.prenom = str(prenom, 60);
     S.data.profil.activite = str($("#w-activite").value, 1500);
-    welcomeAI();
+    var how = welcomeAI();
     persist();
     closeDialog(welcome);
     renderAll();
-    input.focus();
+    if (how === "connect") startOpenRouterConnect(); else input.focus();
   }
 
   /* ======================= Interface ======================= */
@@ -2452,7 +2820,7 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   function updateComposer() {
     var off = MODE === "claude" && S.ready && !S.sample;
     input.disabled = off; $("#sendBtn").disabled = off;
-    if (MODE === "web" && S.ready && setupIssue()) { hint(setupText(null, true)); S.setupHint = true; }
+    if (S.ready && webIssue()) { hint(setupText(null, true)); S.setupHint = true; }
     else if (S.setupHint) { hint(""); S.setupHint = false; }
   }
   function renderAll() {
@@ -2479,6 +2847,15 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
       var b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-copy")) { copyText(b.getAttribute("data-copy")); return; }
       var act = b.dataset.act, m = b.closest(".msg"), t = m ? S.data.fil[+m.dataset.idx] : null;
+      if (act && act.indexOf("relay-") === 0) {
+        if (act === "relay-done") relayDone();
+        else if (act === "relay-copy") relayCopy();
+        else if (act === "relay-open") openService();
+        else if (act === "relay-paste") relayPaste();
+        else if (act === "relay-full") relayFull();
+        else if (act === "relay-cancel") relayCancel();
+        return;
+      }
       if (act === "showall") { S.showAll = true; renderChat(); }
       else if (act === "replay" && t) { VOICE.unlock(); VOICE.speak(t.content, true); }
       else if (act === "copy" && t) copyText(plain(t.content).trim());
@@ -2551,23 +2928,35 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
     $("#s-loadModels").addEventListener("click", loadModelList);
     $("#s-provider").addEventListener("change", function () { stashProvFields(); DRAFT.provider = $("#s-provider").value; showProvFields(); });
     $("#w-provider").addEventListener("change", updateWelcomeProv);
+    $$('input[name="w-access"]').forEach(function (r) { r.addEventListener("change", updateWelcomeAccess); });
+    $("#s-access").addEventListener("change", showAccessBoxes);
+    $("#s-orConnect").addEventListener("click", function () {
+      $("#s-access").value = "api";
+      saveSettings({ preventDefault: function () {} });
+      CFG.access = "api"; CFG.provider = "openrouter"; saveCfg();
+      startOpenRouterConnect();
+    });
+    chatEl.addEventListener("keydown", function (e) {
+      if (e.target && e.target.id === "bridgeIn" && e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); relayDone(); }
+    });
     $("#s-export").addEventListener("click", exportData);
     $("#s-import").addEventListener("click", function () { pickImport("settings"); });
     $("#s-newTopic").addEventListener("click", function () {
-      S.ctxFrom = S.data.fil.length; closeDialog(setDlg); setView("alter");
+      S.ctxFrom = S.data.fil.length; S.relay.primed = false; saveRelayState(); closeDialog(setDlg); setView("alter");
       chatEl.appendChild(sepEl("Nouveau sujet")); scrollChat(true);
       toast("Nouveau sujet : Alter repart sans le fil précédent."); input.focus();
     });
     $("#s-clearHist").addEventListener("click", function () {
       askConfirm("Effacer toute la conversation avec Alter ? Tes projets et ton journal restent intacts.", function () {
-        S.data.fil = []; S.sessionStart = 0; S.ctxFrom = 0; S.showAll = false;
+        S.data.fil = []; S.sessionStart = 0; S.ctxFrom = 0; S.showAll = false; S.relay.primed = false; saveRelayState(); S.pendingRelay = null;
         persist(["fil"]); hideConfirm(); renderChat(); $("#present").innerHTML = ""; toast("Conversation effacée.");
       });
     });
     $("#s-reset").addEventListener("click", function () {
       askConfirm("Tout effacer : profil, projets, journal et conversation" + (MODE === "web" ? ", ainsi que tes clés API sur cet appareil" : "") + " ? Le QG redevient vierge. Exporte d'abord tes données si tu veux les garder.", function () {
         S.data = blankData(); S.sessionStart = 0; S.ctxFrom = 0; S.showAll = false;
-        if (MODE === "web") { CFG.keys = {}; saveCfg(); }
+        resetRelay(); S.pendingRelay = null;
+        if (MODE === "web") { CFG.keys = {}; CFG.access = "relay"; saveCfg(); }
         persist(); hideConfirm(); closeDialog(setDlg); renderAll(); openWelcome(); toast("Le QG est de nouveau vierge.");
       });
     });
@@ -2583,11 +2972,18 @@ dialog.wide{width:min(760px,calc(100% - 24px))}
   function startWith(raw) {
     S.data = normalizeData(raw);
     S.sessionStart = S.data.fil.length; S.ctxFrom = S.data.fil.length;
+    var f = S.data.fil;
+    if (accessMode() === "relay") {
+      loadRelayState();
+      if (f.length && f[f.length - 1].role === "user") { S.sessionStart = f.length - 1; S.ctxFrom = f.length - 1; }
+    }
     S.ready = true;
     renderAll();
+    restoreRelay();
     if (!S.data.profil.prenom) openWelcome();
   }
   function bootWeb() {
+    handleOAuthReturn();
     if ("speechSynthesis" in window) {
       WebVoice.load();
       try { window.speechSynthesis.onvoiceschanged = WebVoice.load; } catch (e) { /* rien */ }

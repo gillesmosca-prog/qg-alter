@@ -9,7 +9,7 @@ L'application est **vierge** : chaque personne qui l'ouvre repart de zéro, avec
 ## Utiliser l'application
 
 1. Ouvre https://gillesmosca-prog.github.io/qg-alter/ (ou ta propre copie, voir « Mettre en ligne » ci-dessous).
-2. À la première ouverture, indique ton prénom, ton activité en deux phrases et, hors de Claude, ton IA et sa clé API.
+2. À la première ouverture, indique ton prénom, ton activité en deux phrases et, hors de Claude, comment Alter accède à ton IA : avec ton abonnement (ChatGPT, Claude, Gemini…), en connectant ton compte OpenRouter, ou avec une clé API.
 3. Raconte tes projets à Alter : il les classe avec toi, domaine par domaine. Tu valides chaque ajout ou mise à jour d'un clic.
 
 Sur téléphone, ajoute l'application à l'écran d'accueil pour l'ouvrir comme une app :
@@ -21,15 +21,43 @@ Sur téléphone, ajoute l'application à l'écran d'accueil pour l'ouvrir comme 
 
 | | Dans Claude (artefact claude.ai) | Application autonome (ce dépôt, en ligne) |
 |---|---|---|
-| Qui répond | Claude, avec le compte Claude de la personne | L'IA choisie par la personne : Claude, Gemini, ChatGPT, DeepSeek, Kimi, Mistral ou un autre modèle |
-| Coût | Inclus dans l'abonnement Claude, selon ses limites d'usage | Facturé à l'usage sur le compte de la personne chez ce fournisseur |
+| Qui répond | Claude, avec le compte Claude de la personne | L'IA choisie par la personne : ChatGPT, Claude, Gemini, Le Chat, Copilot, DeepSeek, Kimi, Mistral ou un autre modèle |
+| Coût | Inclus dans l'abonnement Claude, selon ses limites d'usage | Avec son abonnement : inclus. Avec OpenRouter ou une clé API : facturé à l'usage chez ce fournisseur |
 | Où vivent les données | Dans l'espace privé de la personne, sur son compte Claude | Dans le navigateur de l'appareil (localStorage) |
 | Plusieurs appareils | Oui, automatiquement | Non : exporter puis importer |
 | Voix | Lecture et dictée de Claude | Voix et dictée du navigateur |
 
 L'application détecte d'elle-même dans quel mode elle tourne.
 
-## Choisir son IA (application autonome)
+## Brancher son IA (application autonome)
+
+À l'installation, chaque personne choisit comment Alter accède à son IA. Elle peut changer à tout moment dans Réglages, rubrique « Accès à l'IA ».
+
+| Accès | Ce qu'il faut | Coût | Comment ça marche |
+|---|---|---|---|
+| Avec son abonnement | Son abonnement habituel : ChatGPT, Claude, Gemini, Le Chat, Copilot, Perplexity, DeepSeek, Kimi, Grok ou une autre IA | Inclus dans l'abonnement | Alter prépare chaque message et le copie. On le colle dans son IA, puis on recolle sa réponse dans le QG. |
+| En connectant son compte OpenRouter | Un compte OpenRouter avec du crédit | À l'usage | Un clic : on autorise le QG sur openrouter.ai, sans clé à copier. Alter répond ensuite tout seul, avec le modèle choisi. |
+| Avec une clé API | Une clé du fournisseur | À l'usage | Alter répond tout seul. Voir le tableau plus bas. |
+
+### Avec son abonnement : le copier-coller guidé
+
+- Le premier message contient les consignes d'Alter, le Cabinet et l'état du QG. Les suivants sont courts tant qu'on reste dans la même conversation de son IA ; si le QG a changé entre-temps, seule la mise à jour est ajoutée.
+- « Renvoyer tout le contexte » prépare à nouveau le message complet, pour repartir d'une nouvelle conversation.
+- Les mises à jour proposées par l'IA (bloc `qg`) sont reconnues même quand le copier-coller leur a fait perdre leurs balises.
+- « Annuler l'envoi » remet la question dans la zone de saisie. Une question restée en attente réapparaît au retour sur la page.
+- Si l'IA a accès au web ou à des fichiers dans sa propre conversation, Alter s'en sert et cite ses sources.
+
+### Pourquoi pas de connexion directe à ChatGPT, Claude ou Gemini ?
+
+Aucun de ces trois services ne permet aujourd'hui à une application web comme celle-ci d'utiliser l'abonnement d'une personne sans accord préalable de l'éditeur.
+
+- ChatGPT : « Sign in with ChatGPT » permet d'utiliser son forfait dans d'autres applications, mais OpenAI le réserve, pour une application hébergée, aux partenaires qu'il a acceptés sur demande. Le parcours en libre-service ne couvre que les outils open source qui tournent sur l'ordinateur de la personne.
+- Claude : Anthropic interdit d'utiliser la connexion d'un abonnement Claude dans une application tierce sans son accord. La version du QG dans Claude (artefact) utilise, elle, l'abonnement Claude de la personne, sans clé.
+- Gemini : Google n'offre pas de moyen officiel pour qu'une application tierce utilise un abonnement Google AI, et l'abonnement ne couvre pas l'API.
+
+Récupérer un jeton de session ou piloter le site de l'IA à la place de la personne exposerait son compte à une suspension : le QG ne le fait pas.
+
+### Avec une clé API
 
 Dans l'accueil ou dans Réglages, choisis ton fournisseur et colle ta clé API. Chaque fournisseur garde sa propre clé : tu peux passer de l'un à l'autre sans rien ressaisir.
 
@@ -127,4 +155,5 @@ Statuts possibles : en cours, à décider, en attente, bloqué, en veille, livr�
 
 - La dictée du navigateur fonctionne dans Chrome, Edge et Safari, pas dans Firefox : on peut alors utiliser la dictée du clavier.
 - En mode autonome, effacer les données du navigateur efface le QG : exporte régulièrement.
+- Avec son abonnement, chaque échange demande un copier-coller, et la qualité dépend de l'IA choisie : certaines suivent moins bien les consignes ou le format des mises à jour.
 - Alter donne des analyses, pas des actes engageants : pour une signature, un montage fiscal ou un dépôt officiel, il rappelle la validation par un avocat ou une fiduciaire.
