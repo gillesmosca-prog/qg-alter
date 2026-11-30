@@ -4,9 +4,11 @@ Une application web qui donne à chacun son directeur de cabinet, **Alter**, et 
 
 L'application est **vierge** : chaque personne qui l'ouvre repart de zéro, avec ses propres projets, son journal et sa conversation, mais la même équipe.
 
+**Ouvrir l'application : https://gillesmosca-prog.github.io/qg-alter/**
+
 ## Utiliser l'application
 
-1. Ouvre le lien de l'application (voir « Mettre en ligne » ci-dessous).
+1. Ouvre https://gillesmosca-prog.github.io/qg-alter/ (ou ta propre copie, voir « Mettre en ligne » ci-dessous).
 2. À la première ouverture, indique ton prénom, ton activité en deux phrases et, hors de Claude, ton IA et sa clé API.
 3. Raconte tes projets à Alter : il les classe avec toi, domaine par domaine. Tu valides chaque ajout ou mise à jour d'un clic.
 
