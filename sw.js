@@ -3,7 +3,7 @@
    Les données restent dans le navigateur, et les appels à Claude ne passent jamais par ce cache. */
 "use strict";
 
-const CACHE = "qg-alter-v3";
+const CACHE = "qg-alter-v4";
 const SHELL = [
   "./",
   "./index.html",

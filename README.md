@@ -6,6 +6,8 @@ L'application est **vierge** : chaque personne qui l'ouvre repart de zéro, avec
 
 **Ouvrir l'application : https://gillesmosca-prog.github.io/qg-alter/**
 
+**Ou installer Alter directement dans ChatGPT, Claude ou Gemini : https://gillesmosca-prog.github.io/qg-alter/kit/**
+
 ## Utiliser l'application
 
 1. Ouvre https://gillesmosca-prog.github.io/qg-alter/ (ou ta propre copie, voir « Mettre en ligne » ci-dessous).
@@ -88,6 +90,27 @@ Quand un fournisseur refuse les appels qui viennent d'une page web, le fichier `
 
 Claude, Gemini et OpenRouter n'en ont pas besoin.
 
+## Le kit : Alter dans ChatGPT, Claude ou Gemini
+
+Pour ceux qui préfèrent rester dans leur IA habituelle, sur téléphone comme sur ordinateur, avec leur abonnement et sans crédits d'API. Tout se fait depuis une page : https://gillesmosca-prog.github.io/qg-alter/kit/
+
+| IA | Où installer Alter | Comment l'appeler |
+|---|---|---|
+| ChatGPT | Un projet « Alter » : consignes dans les instructions, « Mon QG » dans les sources | Écrire dans le projet |
+| Claude | Un projet « Alter », sans l'option « Coordinateur de projet » : consignes dans les instructions, « Mon QG » dans le contexte | Écrire dans le projet |
+| Gemini | Une compétence « alter » (les Gems sont devenus des compétences) : consignes dans les instructions, « Mon QG » dans les fichiers | Taper « @ » puis choisir « alter » |
+| Autre IA | Un projet, un espace ou un agent | Selon l'IA |
+
+Le kit tient en deux textes : les consignes d'Alter et du Cabinet (moins de 6 000 caractères, sous la limite de 8 000 des projets ChatGPT) et « Mon QG », vierge. Il existe aussi en un seul fichier : `kit/Kit-Alter.zip`, avec un guide d'installation.
+
+Ce qu'il faut savoir :
+
+- Pas de tableau de bord : le QG est un document du projet. « Mon QG à jour » donne la version complète, à mettre à la place de l'ancienne de temps en temps.
+- La qualité dépend de l'IA et du modèle choisis. Testé le 30.11.2026 : format respecté dans Gemini et dans un projet Claude classique ; avec le coordinateur de projet de Claude, le format se perd.
+- Comme pour toute consigne, le texte est lisible et modifiable par qui le télécharge.
+
+Les fichiers du kit sont produits à partir du Cabinet de l'application, pour rester identiques.
+
 ## Apparence d'Alter
 
 Alter apparaît sur une scène vert profond, avec un visage qui s'en détache nettement. Réglages, « Apparence d'Alter » :
@@ -130,6 +153,9 @@ Alter n'a ni accès au web ni aux fichiers : quand il faut une recherche ou un l
 | `sw.js` | Ouverture hors ligne de l'application (pas des données ni des réponses) |
 | `icons/` | Icônes de l'application |
 | `relais/cloudflare-worker.js` | Relais facultatif pour les fournisseurs qui refusent les appels depuis une page web |
+| `kit/index.html` | Page d'installation du kit : Alter dans ChatGPT, Claude ou Gemini |
+| `kit/consignes-alter.txt`, `kit/mon-qg.txt` | Les consignes d'Alter et le QG vierge |
+| `kit/guide-installation.txt`, `kit/Kit-Alter.zip` | Le guide, et le kit complet en un fichier |
 | `.nojekyll` | Sert les fichiers tels quels sur GitHub Pages |
 
 ## Format d'export

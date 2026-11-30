@@ -1,0 +1,40 @@
+ALTER ET SON CABINET, DANS TON IA
+
+Ton directeur de cabinet et ses 18 experts, directement dans ChatGPT, Claude ou Gemini.
+Sur ton téléphone comme sur ton ordinateur, avec ton abonnement : sans clé et sans frais en plus.
+
+LE KIT
+- Consignes d'Alter.txt : à coller dans les instructions de ton projet.
+- Mon QG.txt : ton QG vierge (profil, projets, journal), à ajouter au projet.
+- Page d'installation, avec boutons Copier : https://gillesmosca-prog.github.io/qg-alter/kit/
+
+CHATGPT
+1. Crée un projet dans ChatGPT. Dans la barre latérale, à côté de « Projets », touche « + » (ou « Nouveau projet »). Appelle-le « Alter ».
+2. Dans le projet, menu « ⋯ » puis « Paramètres du projet » : colle les consignes dans « Instructions », puis « Enregistrer ».
+3. Onglet « Sources », « Ajouter des sources » : « Importer » pour le fichier « Mon QG », ou « Coller du texte » pour le texte.
+4. Écris « Bonjour Alter » dans le champ du projet. Tu retrouves ensuite Alter dans ce projet sur tous tes appareils.
+
+CLAUDE
+1. Crée un projet dans Claude. « Projets », puis « Nouveau projet ». Appelle-le « Alter ». Si l'option « Coordinateur de projet » apparaît, désactive-la.
+2. Dans le projet, à la ligne « Instructions », touche « Ajouter » : colle les consignes, puis enregistre.
+3. À la ligne « Contexte », touche « Ajouter » et importe le fichier « Mon QG », ou colle le texte.
+4. Écris « Bonjour Alter » dans le champ du projet. Tu retrouves ensuite Alter dans ce projet sur tous tes appareils.
+
+GEMINI
+1. Crée une compétence dans Gemini. Sur gemini.google.com, de préférence sur ordinateur : « Personnaliser », onglet « Compétences », « Créer » puis « Créer manuellement ». Nom : « alter ».
+2. Colle les consignes dans « Instructions ». Dans « Description », colle : Alter, directeur de cabinet et alter ego, avec ses 18 experts : projets, décisions, priorités et suivi du QG. À utiliser dès qu'on parle à Alter ou au Cabinet.
+3. « Ajouter des fichiers » : choisis le fichier « Mon QG », puis « Créer ».
+4. Dans une nouvelle discussion, tape « @ », choisis « alter », puis écris « Bonjour Alter ». Ça marche aussi dans l'app Gemini.
+
+AUTRE IA (LE CHAT, PERPLEXITY, COPILOT…)
+1. Crée un espace dédié dans ton IA. Le Chat, Perplexity, Copilot… : cherche l'équivalent d'un projet ou d'un assistant personnalisé (« projet », « espace » ou « agent ») et appelle-le « Alter ».
+2. Colle les consignes dans ses instructions. Pas d'instructions possibles ? Colle-les au début d'une conversation.
+3. Ajoute le fichier « Mon QG » à cet espace, ou colle son texte au début de la conversation.
+4. Écris « Bonjour Alter ».
+
+AU QUOTIDIEN
+- Parle à Alter dans ton projet, au clavier ou à la voix, sur ton téléphone comme sur ton ordinateur. Il fait intervenir les bons experts selon le sujet.
+- « Faisons la revue des statuts » : Alter passe tes projets en revue, une question à la fois.
+- « Mon QG à jour » : Alter te donne ton QG complet. De temps en temps, remplace l'ancien fichier par cette version.
+
+Alter fonctionne avec l'IA et l'abonnement de chacun : ses réponses dépendent de ce service, vérifie celles qui engagent. Ton QG reste dans ton compte, selon les règles de ton IA.
